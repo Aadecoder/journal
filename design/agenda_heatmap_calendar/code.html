@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "inverse-primary": "#006e21",
+          "secondary": "#a2c9ff",
+          "error": "#ffb4ab",
+          "tertiary-container": "#bb8bfe",
+          "surface-container-high": "#282a2e",
+          "background": "#111318",
+          "surface-tint": "#67df70",
+          "primary": "#67df70",
+          "inverse-on-surface": "#2f3035",
+          "on-tertiary-container": "#4c188b",
+          "surface-dim": "#111318",
+          "error-container": "#93000a",
+          "on-secondary-fixed": "#001c38",
+          "inverse-surface": "#e2e2e8",
+          "surface-container-lowest": "#0c0e12",
+          "surface": "#111318",
+          "on-background": "#e2e2e8",
+          "surface-container": "#1e2024",
+          "on-secondary-fixed-variant": "#004882",
+          "primary-fixed-dim": "#67df70",
+          "on-primary-container": "#004311",
+          "tertiary": "#d8baff",
+          "outline": "#879484",
+          "on-secondary": "#00315c",
+          "on-primary": "#00390d",
+          "on-secondary-container": "#f0f4ff",
+          "secondary-container": "#0071c7",
+          "tertiary-fixed": "#eddcff",
+          "primary-fixed": "#83fc89",
+          "on-error-container": "#ffdad6",
+          "outline-variant": "#3e4a3c",
+          "surface-container-highest": "#333539",
+          "on-surface": "#e2e2e8",
+          "surface-variant": "#333539",
+          "on-tertiary": "#430882",
+          "on-primary-fixed-variant": "#005317",
+          "on-surface-variant": "#bdcab8",
+          "on-error": "#690005",
+          "tertiary-fixed-dim": "#d8baff",
+          "primary-container": "#3fb950",
+          "on-tertiary-fixed-variant": "#5b2b9a",
+          "secondary-fixed-dim": "#a2c9ff",
+          "surface-container-low": "#1a1c20",
+          "on-primary-fixed": "#002105",
+          "on-tertiary-fixed": "#290055",
+          "surface-bright": "#37393e",
+          "secondary-fixed": "#d3e4ff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-lg": "1rem",
+          "gutter": "0.5rem",
+          "space-xs": "0.25rem",
+          "space-xl": "1.5rem",
+          "gutter-mobile": "0.25rem",
+          "space-md": "0.75rem",
+          "margin": "0.75rem",
+          "margin-mobile": "0.5rem",
+          "space-sm": "0.375rem"
+        },
+        "fontFamily": {
+          "headline-sm": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "JetBrains Mono"
+          ],
+          "headline-lg": [
+            "JetBrains Mono"
+          ],
+          "body-sm": [
+            "JetBrains Mono"
+          ],
+          "headline-lg-mobile": [
+            "JetBrains Mono"
+          ],
+          "label-lg": [
+            "JetBrains Mono"
+          ],
+          "label-sm": [
+            "JetBrains Mono"
+          ],
+          "label-md": [
+            "JetBrains Mono"
+          ],
+          "body-lg": [
+            "JetBrains Mono"
+          ],
+          "headline-md": [
+            "JetBrains Mono"
+          ]
+        },
+        "fontSize": {
+          "headline-sm": [
+            "1rem",
+            {
+              "lineHeight": "1.375rem",
+              "letterSpacing": "0em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-md": [
+            "0.8125rem",
+            {
+              "lineHeight": "1.375rem",
+              "letterSpacing": "0em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "1.75rem",
+            {
+              "lineHeight": "2.25rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "0.75rem",
+            {
+              "lineHeight": "1.125rem",
+              "letterSpacing": "0.01em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg-mobile": [
+            "1.375rem",
+            {
+              "lineHeight": "1.75rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-lg": [
+            "0.8125rem",
+            {
+              "lineHeight": "1rem",
+              "letterSpacing": "0.05em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-sm": [
+            "0.6875rem",
+            {
+              "lineHeight": "0.75rem",
+              "letterSpacing": "0.08em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "0.75rem",
+            {
+              "lineHeight": "0.875rem",
+              "letterSpacing": "0.06em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-lg": [
+            "0.9375rem",
+            {
+              "lineHeight": "1.5rem",
+              "letterSpacing": "0em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "1.25rem",
+            {
+              "lineHeight": "1.625rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen"><header class="fixed top-0 left-0 right-0 z-40 bg-surface-container-lowest border-b border-outline-variant/40"><div class="h-8 px-margin flex items-center justify-between bg-surface-container-low border-b border-outline-variant/30 select-none"><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1.5 mr-space-sm"><span class="w-3 h-3 rounded-full bg-error inline-block"></span><span class="w-3 h-3 rounded-full bg-tertiary-container inline-block"></span><span class="w-3 h-3 rounded-full bg-primary inline-block"></span></div><img alt="term:note CLI Logo" class="h-4 w-auto object-contain mr-1" src="https://lh3.googleusercontent.com/aida/AEtjO1VxzeZ_iaPGgh9_WljxUqQkvXapD0JechYs8ETa9izukH-5eTrZEeUuyhvu2DrHGtQQYm0ADGJ-PNWPrMndkY_Tk-Aox4zdDGPt9SVwZuEuqoFGzuXQr79gqHBOxMEIiLrv0nS1BNPqj4P3SHCjgTRWB491aS-5ZoCj5geWrZJMUwpF1HXKxbbwkhndjpFqO3OpoiZhtsJrwkGW27s7NqHJ-ynpfl6VglSn1pjvSCJk3puAvtw1F0TUDlxb"/><span class="font-label-sm text-label-sm text-on-surface-variant font-semibold tracking-wider">term:note</span><span class="text-outline-variant font-label-sm text-label-sm">—</span><span class="font-label-sm text-label-sm text-on-surface">tmux:0 [daily*]</span><span class="font-label-sm text-label-sm text-outline">80x24</span></div><div class="hidden md:flex items-center gap-space-md"><span class="font-label-sm text-label-sm text-secondary flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">fork_right</span> main </span><span class="font-label-sm text-label-sm text-on-surface-variant">MEM <span class="text-primary">42%</span></span><span class="font-label-sm text-label-sm text-on-surface-variant">CPU <span class="text-primary">12%</span></span></div><div class="flex items-center gap-space-sm"><div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[12px]">person</span></div></div></div><div class="h-8 px-margin flex items-center justify-between bg-surface-container-lowest border-b border-outline-variant/30 overflow-x-auto"><nav class="flex items-center h-full" data-active-classes="bg-surface text-primary border-t-2 border-primary"><a class="h-full px-space-md flex items-center font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border-r border-outline-variant/30 transition-colors whitespace-nowrap" data-path="journal-buffer" href="#">[1] ~/daily.md</a><a class="h-full px-space-md flex items-center font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border-r border-outline-variant/30 transition-colors whitespace-nowrap" data-path="todo-matrix" href="#">[2] :tasks</a><a aria-current="page" class="h-full px-space-md flex items-center font-label-md transition-colors whitespace-nowrap bg-surface text-primary border-t-2 border-primary" data-path="agenda-heatmap" href="#">[3] :calendar</a><a class="h-full px-space-md flex items-center font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border-r border-outline-variant/30 transition-colors whitespace-nowrap" data-path="fuzzy-finder" href="#">[4] :find</a><a class="h-full px-space-md flex items-center font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border-r border-outline-variant/30 transition-colors whitespace-nowrap" data-path="vault-settings" href="#">[5] :config</a></nav><div class="hidden lg:flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant"><span class="bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant text-on-surface">&lt;Space&gt;</span><span>leader</span><span class="bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant text-on-surface">:w</span><span>write</span><span class="bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant text-on-surface">:q</span><span>quit</span></div></div><div class="h-8 px-margin flex items-center justify-between bg-surface-container-lowest gap-space-md"><div class="flex items-center gap-space-sm flex-1 max-w-xl"><span class="text-secondary font-bold font-label-md text-label-md">&gt;</span><input class="w-full bg-transparent border-0 outline-none font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:ring-0 px-0" placeholder="type :command or search fuzzy terms (e.g. :tag deepwork)..." type="text"/></div><div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant"><span class="hidden sm:inline"><span class="text-secondary">&lt;Space&gt;ff</span> Find</span><span class="hidden sm:inline"><span class="text-primary">&lt;Space&gt;w</span> Save</span><span class="text-error">&lt;Esc&gt;</span></div></div></header><aside class="fixed left-0 top-24 bottom-6 w-64 bg-surface-container-lowest border-r border-outline-variant/40 flex flex-col z-30"><div class="h-7 px-space-sm flex items-center justify-between bg-surface-container-low border-b border-outline-variant/30"><span class="font-label-sm text-label-sm text-on-surface font-semibold tracking-wider uppercase">NERDTree :: vault/</span><span class="font-label-sm text-label-sm text-outline">[dir: 4]</span></div><div class="flex-1 overflow-y-auto p-space-sm font-body-sm text-body-sm leading-relaxed"><div class="text-outline font-label-sm text-label-sm mb-space-xs uppercase tracking-wider">Buffer Navigation</div><nav class="flex flex-col space-y-0.5" data-active-classes="bg-surface-container-high text-primary border-l-2 border-primary"><a class="px-space-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors flex items-center justify-between" data-path="journal-buffer" href="#"><span>▾  daily/</span><span class="text-[10px] text-primary font-bold">active</span></a><a class="pl-space-md pr-space-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors flex items-center justify-between" data-path="todo-matrix" href="#"><span>├──  tasks.todo</span><span class="text-[10px] text-tertiary">[9]</span></a><a aria-current="page" class="pl-space-md pr-space-sm py-1 rounded transition-colors flex items-center justify-between bg-surface-container-high text-primary border-l-2 border-primary" data-path="agenda-heatmap" href="#"><span>├──  agenda.cal</span><span class="text-[10px] text-secondary">[today]</span></a><a class="pl-space-md pr-space-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors flex items-center justify-between" data-path="fuzzy-finder" href="#"><span>└──  finder.idx</span><span class="text-[10px] text-outline">420f</span></a><a class="px-space-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors flex items-center justify-between mt-space-sm" data-path="vault-settings" href="#"><span>▸  .config/nvim</span><span class="text-[10px] text-outline">lua</span></a></nav></div><div class="p-space-sm bg-surface-container-low border-t border-outline-variant/30 font-label-sm text-label-sm text-on-surface-variant"><div class="flex items-center justify-between"><span>Git Status</span><span class="text-primary">● clean</span></div></div></aside><div class="pl-64"><main class="w-full pt-24 pb-6 min-h-screen bg-surface"><div class="flex flex-col w-full">
+<!-- Dynamic Top Visual Ribbon / Context Bar -->
+<div class="w-full bg-surface-container-lowest px-space-md py-space-sm flex flex-wrap items-center justify-between gap-space-sm select-none">
+<div class="flex items-center gap-space-md">
+<span class="font-label-md text-label-md text-primary font-bold tracking-wider uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">calendar_month</span> :calendar
+      </span>
+<span class="font-label-sm text-label-sm text-outline-variant">::</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">VIEWPORT: SPLIT-H(48/52)</span>
+<span class="bg-surface-container-high px-space-xs py-0.5 rounded font-label-sm text-label-sm text-secondary">
+        TZ: UTC-7 [PST]
+      </span>
+</div>
+<div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="text-primary font-bold">t</span>:today</span>
+<span class="flex items-center gap-1"><span class="text-secondary font-bold">&lt;Tab&gt;</span>:switch pane</span>
+<span class="flex items-center gap-1"><span class="text-tertiary font-bold">a</span>:add slot</span>
+<span class="flex items-center gap-1"><span class="text-outline font-bold">?</span>:bindings</span>
+<span class="bg-surface-container px-space-xs py-0.5 rounded text-primary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span> SYNCED
+      </span>
+</div>
+</div>
+<!-- Main TUI Dual-Pane Display -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter w-full p-space-sm">
+<!-- LEFT PANE: Calendar Matrix & Contribution Streak Heatmap -->
+<div class="lg:col-span-6 flex flex-col gap-space-sm">
+<!-- Calendar Shell Card -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col shadow-sm">
+<!-- Header & Nav Controls -->
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<button class="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface hover:bg-surface-container-highest hover:text-primary transition-colors font-label-sm text-label-sm">
+              &lt;&lt;
+            </button>
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-wider font-bold">
+              OCTOBER 2025
+            </span>
+<button class="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface hover:bg-surface-container-highest hover:text-primary transition-colors font-label-sm text-label-sm">
+              &gt;&gt;
+            </button>
+<span class="ml-space-xs px-1.5 py-0.5 bg-primary/20 text-primary rounded font-label-sm text-label-sm font-semibold uppercase tracking-wider">
+              [today]
+            </span>
+</div>
+<div class="flex items-center bg-surface-container-lowest p-0.5 rounded">
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold">month</span>
+<span class="px-2 py-0.5 text-on-surface-variant hover:text-on-surface cursor-pointer font-label-sm text-label-sm">week</span>
+<span class="px-2 py-0.5 text-on-surface-variant hover:text-on-surface cursor-pointer font-label-sm text-label-sm">day</span>
+</div>
+</div>
+<!-- Monospaced Calendar Grid -->
+<div class="w-full bg-surface-container-lowest rounded p-space-sm">
+<!-- Day of week header -->
+<div class="grid grid-cols-7 gap-1 text-center font-label-sm text-label-sm text-outline pb-space-xs font-semibold">
+<div>MO</div>
+<div>TU</div>
+<div>WE</div>
+<div>TH</div>
+<div>FR</div>
+<div class="text-secondary/70">SA</div>
+<div class="text-secondary/70">SU</div>
+</div>
+<!-- Calendar Day Cells -->
+<div class="grid grid-cols-7 gap-1 font-body-sm text-body-sm">
+<!-- Week 1: Sep 29 - Oct 5 -->
+<div class="h-14 p-1 rounded bg-surface-container-low/40 opacity-40 flex flex-col justify-between">
+<span class="font-label-sm text-label-sm">29</span>
+<span class="text-[9px] text-outline text-right font-mono">1n</span>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/40 opacity-40 flex flex-col justify-between">
+<span class="font-label-sm text-label-sm">30</span>
+<span class="text-[9px] text-outline text-right font-mono">2n</span>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">01</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••</span>
+<span class="text-[9px] text-on-surface-variant">3t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">02</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">•</span>
+<span class="text-[9px] text-on-surface-variant">1t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">03</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">•••</span>
+<span class="text-[9px] text-on-surface-variant">5t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/80 flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-secondary">04</span>
+<div class="flex items-center justify-end">
+<span class="text-primary text-[10px] leading-none">•</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/80 flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-secondary">05</span>
+<div class="text-[9px] text-outline text-right">off</div>
+</div>
+<!-- Week 2: Oct 6 - Oct 12 -->
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">06</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••</span>
+<span class="text-[9px] text-on-surface-variant">4t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">07</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••••</span>
+<span class="text-[9px] text-on-surface-variant">6t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">08</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••</span>
+<span class="text-[9px] text-on-surface-variant">2t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">09</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">•••</span>
+<span class="text-[9px] text-on-surface-variant">3t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">10</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••</span>
+<span class="text-[9px] text-on-surface-variant">4t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/80 flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-secondary">11</span>
+<div class="flex items-center justify-end">
+<span class="text-primary text-[10px] leading-none">•</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/80 flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-secondary">12</span>
+<div class="text-[9px] text-outline text-right">off</div>
+</div>
+<!-- Week 3: Oct 13 - Oct 19 -->
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">13</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">•••</span>
+<span class="text-[9px] text-on-surface-variant">5t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">14</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••</span>
+<span class="text-[9px] text-on-surface-variant">3t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">15</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••••</span>
+<span class="text-[9px] text-on-surface-variant">8t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">16</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••</span>
+<span class="text-[9px] text-on-surface-variant">2t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">17</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">•••</span>
+<span class="text-[9px] text-on-surface-variant">6t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/80 flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-secondary">18</span>
+<div class="flex items-center justify-end">
+<span class="text-primary text-[10px] leading-none">•</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/80 flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-secondary">19</span>
+<div class="text-[9px] text-outline text-right">off</div>
+</div>
+<!-- Week 4: Oct 20 - Oct 26 (Contains Current Day 24) -->
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">20</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">•••</span>
+<span class="text-[9px] text-on-surface-variant">4t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">21</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">••</span>
+<span class="text-[9px] text-on-surface-variant">3t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">22</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">•••••</span>
+<span class="text-[9px] text-on-surface-variant">7t</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">23</span>
+<div class="flex items-center justify-between">
+<span class="text-primary text-[10px] leading-none">•••</span>
+<span class="text-[9px] text-on-surface-variant">5t</span>
+</div>
+</div>
+<!-- CURRENT DAY (24th): Highlighted with high-contrast inverse block cursor -->
+<div class="h-14 p-1 rounded bg-primary text-on-primary flex flex-col justify-between shadow-md relative overflow-hidden select-none">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold tracking-tight">24</span>
+<span class="font-label-sm text-label-sm bg-on-primary text-primary px-1 rounded text-[9px] uppercase font-bold">
+                  CURSOR
+                </span>
+</div>
+<div class="flex items-center justify-between text-on-primary font-bold">
+<span class="text-[11px] leading-none tracking-tighter">•••••</span>
+<span class="text-[10px]">5 tasks</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/80 flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-secondary">25</span>
+<div class="flex items-center justify-end">
+<span class="text-tertiary text-[10px] leading-none">•</span>
+</div>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/80 flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-secondary">26</span>
+<div class="text-[9px] text-outline text-right">off</div>
+</div>
+<!-- Week 5: Oct 27 - Nov 2 -->
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">27</span>
+<span class="text-[9px] text-outline text-right">2t</span>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">28</span>
+<span class="text-[9px] text-outline text-right">4t</span>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">29</span>
+<span class="text-[9px] text-outline text-right">1t</span>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">30</span>
+<span class="text-[9px] text-outline text-right">3t</span>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low flex flex-col justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface">31</span>
+<span class="text-[9px] text-outline text-right">0t</span>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/40 opacity-40 flex flex-col justify-between">
+<span class="font-label-sm text-label-sm">01</span>
+<span class="text-[9px] text-outline text-right">nov</span>
+</div>
+<div class="h-14 p-1 rounded bg-surface-container-low/40 opacity-40 flex flex-col justify-between">
+<span class="font-label-sm text-label-sm">02</span>
+<span class="text-[9px] text-outline text-right">nov</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Git-Style 90-Day Contribution Heatmap Section -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col shadow-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[15px]">electric_bolt</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold tracking-wider uppercase">
+              Habit &amp; Journal Heatmap
+            </span>
+<span class="font-label-sm text-label-sm text-outline">[90-day streak]</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-outline">
+<span>Less</span>
+<span class="text-surface-container-highest">░</span>
+<span class="text-primary-container/40">▒</span>
+<span class="text-primary-container">▓</span>
+<span class="text-primary">█</span>
+<span>More</span>
+</div>
+</div>
+<!-- Density Grid: Matrix of Monospace Blocks -->
+<div class="bg-surface-container-lowest p-space-sm rounded overflow-x-auto">
+<div class="flex flex-col gap-1 min-w-[420px]">
+<!-- Day labels + Matrix rows -->
+<div class="flex items-center text-xs font-mono tracking-widest leading-none">
+<span class="w-6 text-[9px] text-outline">Mo</span>
+<span class="text-surface-container-highest">░</span><span class="text-primary-container/40">▒</span><span class="text-primary-container">▓</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary">█</span><span class="text-primary-container/40">▒</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary-container/40">▒</span><span class="text-primary">█</span><span class="text-primary">█</span>
+</div>
+<div class="flex items-center text-xs font-mono tracking-widest leading-none">
+<span class="w-6 text-[9px] text-outline">We</span>
+<span class="text-primary-container/40">▒</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary-container/40">▒</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span>
+</div>
+<div class="flex items-center text-xs font-mono tracking-widest leading-none">
+<span class="w-6 text-[9px] text-outline">Fr</span>
+<span class="text-primary-container">▓</span><span class="text-primary">█</span><span class="text-primary-container/40">▒</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary-container/40">▒</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary">█</span><span class="text-primary-container">▓</span><span class="text-primary">█</span><span class="text-primary font-bold animate-pulse">█</span>
+</div>
+<div class="flex items-center text-xs font-mono tracking-widest leading-none">
+<span class="w-6 text-[9px] text-outline">Su</span>
+<span class="text-surface-container-highest">░</span><span class="text-surface-container-highest">░</span><span class="text-primary-container/40">▒</span><span class="text-primary-container">▓</span><span class="text-primary-container/40">▒</span><span class="text-surface-container-highest">░</span><span class="text-primary-container/40">▒</span><span class="text-primary-container">▓</span><span class="text-primary-container/40">▒</span><span class="text-surface-container-highest">░</span><span class="text-primary-container/40">▒</span><span class="text-primary-container">▓</span><span class="text-primary-container/40">▒</span><span class="text-surface-container-highest">░</span><span class="text-primary-container/40">▒</span><span class="text-primary-container">▓</span><span class="text-primary-container">▓</span><span class="text-surface-container-highest">░</span>
+</div>
+</div>
+</div>
+<!-- Metric Readouts -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter mt-space-sm">
+<div class="bg-surface-container-lowest p-space-xs rounded flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">STREAK</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">42 <span class="text-body-sm font-normal text-on-surface-variant">days</span></span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">LONGEST</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold">68 <span class="text-body-sm font-normal text-on-surface-variant">days</span></span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">NOTES</span>
+<span class="font-headline-sm text-headline-sm text-tertiary font-bold">184 <span class="text-body-sm font-normal text-on-surface-variant">entries</span></span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">COMPLETION</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">94.2%</span>
+</div>
+</div>
+</div>
+<!-- Quick Habit Ledger Mini-Table -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col shadow-sm">
+<div class="flex items-center justify-between pb-space-xs font-label-md text-label-md text-on-surface font-semibold">
+<span>DAILY CADENCE CHECKS</span>
+<span class="text-primary font-label-sm text-label-sm">4/5 DONE</span>
+</div>
+<div class="space-y-1 font-body-sm text-body-sm">
+<div class="flex items-center justify-between p-1 rounded bg-surface-container-lowest">
+<div class="flex items-center gap-space-xs">
+<span class="text-primary font-bold">[x]</span>
+<span class="text-on-surface">Cold start terminal review &amp; task prune</span>
+</div>
+<span class="text-outline text-[11px]">08:15</span>
+</div>
+<div class="flex items-center justify-between p-1 rounded bg-surface-container-lowest">
+<div class="flex items-center gap-space-xs">
+<span class="text-primary font-bold">[x]</span>
+<span class="text-on-surface">3h uninterrupted deep work block</span>
+</div>
+<span class="text-outline text-[11px]">12:30</span>
+</div>
+<div class="flex items-center justify-between p-1 rounded bg-surface-container-lowest">
+<div class="flex items-center gap-space-xs">
+<span class="text-primary font-bold">[x]</span>
+<span class="text-on-surface">Git squash &amp; pull request review</span>
+</div>
+<span class="text-outline text-[11px]">13:45</span>
+</div>
+<div class="flex items-center justify-between p-1 rounded bg-surface-container-lowest">
+<div class="flex items-center gap-space-xs">
+<span class="text-primary font-bold">[x]</span>
+<span class="text-on-surface">Hydration metric target (2.5L)</span>
+</div>
+<span class="text-outline text-[11px]">15:00</span>
+</div>
+<div class="flex items-center justify-between p-1 rounded bg-surface-container-lowest">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline font-bold">[ ]</span>
+<span class="text-on-surface-variant">Evening retrospective sync (:w ~/daily)</span>
+</div>
+<span class="text-error text-[11px]">pending</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT PANE: Hourly Time-Block Ledger / Agenda (2025-10-24) -->
+<div class="lg:col-span-6 flex flex-col gap-space-sm">
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col shadow-sm">
+<!-- Agenda Titlebar -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">
+                TIMELINE LEDGER
+              </span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold">
+                2025-10-24
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Chronological schedule buffer (08:00 - 19:00 PST)
+            </p>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-space-xs">
+<button class="px-space-sm py-1 rounded bg-surface-container-high text-on-surface hover:text-primary transition-colors font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">add</span> [a] Add
+            </button>
+<button class="px-space-sm py-1 rounded bg-surface-container-high text-on-surface hover:text-secondary transition-colors font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">tune</span> Adjust
+            </button>
+</div>
+</div>
+<!-- Agenda Slots Flow -->
+<div class="flex flex-col gap-space-xs">
+<!-- 08:00 Marker -->
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-outline">
+<span class="w-12 text-right">08:00</span>
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+</div>
+<!-- Slot 1: Completed Routine -->
+<div class="group relative ml-14 p-space-sm rounded bg-surface-container-lowest hover:bg-surface-container-high transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-md text-label-md text-on-surface-variant font-bold line-through">
+                    08:30 - 09:30
+                  </span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                    [ROUTINE]
+                  </span>
+<span class="text-primary font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Completed ✓
+                  </span>
+</div>
+<span class="font-body-md text-body-md text-on-surface line-through mt-0.5">
+                  Morning Standup &amp; Coffee Log
+                </span>
+<span class="font-body-sm text-body-sm text-outline mt-0.5">
+                  Synced with engineering leads; noted async blocker regarding Redis cluster replica lag.
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">60m</span>
+</div>
+</div>
+<!-- 09:00 Marker -->
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-outline">
+<span class="w-12 text-right">09:00</span>
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+</div>
+<!-- Slot 2: ACTIVE BLOCK (DEEP WORK) -->
+<div class="group relative ml-14 p-space-md rounded bg-surface-container-high shadow-lg transition-all">
+<!-- Active indicator ribbon -->
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-md text-label-md text-secondary font-bold">
+                  09:30 - 12:30
+                </span>
+<span class="px-2 py-0.5 rounded bg-secondary text-on-secondary font-label-sm text-label-sm font-bold tracking-wider">
+                  [DEEP_WORK]
+                </span>
+<span class="font-label-sm text-label-sm text-primary font-bold flex items-center gap-1 animate-pulse">
+                  &lt;&lt;&lt; NOW
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">180m</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">
+              Database Indexing &amp; Rust Concurrency
+            </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Refactoring thread pool for batch inserts. Verifying atomic operations under high throughput.
+            </p>
+<!-- Active Subtasks Progress -->
+<div class="mt-space-sm pt-space-xs flex flex-col gap-1 bg-surface-container-lowest p-space-xs rounded">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">BLOCK PROGRESS: 78% ELAPSED</span>
+<span class="text-primary font-bold">2h 20m / 3h 00m</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 78%;"></div>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-outline mt-1">
+<span>[x] Write Tokio benchmark harness</span>
+<span class="text-primary text-[11px]">done</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface">
+<span>[x] Profile memory leaks with heaptrack</span>
+<span class="text-primary text-[11px]">done</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-secondary font-semibold">
+<span class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+                  [ ] Fix mutex contention in ring-buffer
+                </span>
+<span class="text-secondary text-[11px]">in progress</span>
+</div>
+</div>
+</div>
+<!-- 12:00 Marker -->
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-outline">
+<span class="w-12 text-right">12:00</span>
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+</div>
+<!-- Slot 3: Break -->
+<div class="group relative ml-14 p-space-sm rounded bg-surface-container-lowest hover:bg-surface-container-high transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-md text-label-md text-on-surface-variant font-bold">
+                    12:30 - 13:30
+                  </span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+                    [BREAK]
+                  </span>
+</div>
+<span class="font-body-md text-body-md text-on-surface mt-0.5">
+                  Lunch &amp; Walk
+                </span>
+<span class="font-body-sm text-body-sm text-outline">
+                  Zero screens; daylight recharge routine.
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">60m</span>
+</div>
+</div>
+<!-- 13:00 / 14:00 Markers -->
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-outline">
+<span class="w-12 text-right">14:00</span>
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+</div>
+<!-- Slot 4: Team Sync -->
+<div class="group relative ml-14 p-space-sm rounded bg-surface-container-lowest hover:bg-surface-container-high transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-md text-label-md text-tertiary font-bold">
+                    14:00 - 15:30
+                  </span>
+<span class="px-1.5 py-0.2 rounded bg-tertiary/20 text-tertiary font-label-sm text-label-sm font-semibold">
+                    [SYNC]
+                  </span>
+<span class="bg-surface-container-high px-1 rounded text-outline text-[10px]">Zoom / Meet</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mt-0.5">
+                  Core Team Sync / Architecture Review
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  Agenda: RFC-104 on WebSocket multiplexing and gRPC fallback protocol.
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">90m</span>
+</div>
+</div>
+<!-- 15:30 Slot (Pending Command Injected Slot Preview) -->
+<div class="group relative ml-14 p-space-sm rounded bg-surface-container-low transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-md text-label-md text-secondary font-bold">
+                    15:30 - 16:00
+                  </span>
+<span class="px-1.5 py-0.2 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+                    [1ON1]
+                  </span>
+<span class="text-secondary text-[11px] font-mono">scheduled</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface mt-0.5">
+                  1-on-1 with Alex (Career &amp; Sprint 24 Retro)
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">30m</span>
+</div>
+</div>
+<!-- 16:00 Marker -->
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-outline">
+<span class="w-12 text-right">16:00</span>
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+</div>
+<!-- Slot 5: OSS & Bug Triage -->
+<div class="group relative ml-14 p-space-sm rounded bg-surface-container-lowest hover:bg-surface-container-high transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-label-md text-label-md text-primary font-bold">
+                    16:00 - 18:00
+                  </span>
+<span class="px-1.5 py-0.2 rounded bg-primary/20 text-primary font-label-sm text-label-sm font-semibold">
+                    [DEV]
+                  </span>
+</div>
+<span class="font-body-md text-body-md text-on-surface mt-0.5">
+                  Open-source contributions &amp; bug triage
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  Reviewing 4 PRs on repo:neovim-treesitter-context and preparing nightly changelog.
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">120m</span>
+</div>
+</div>
+<!-- 18:00 / 19:00 Markers -->
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-outline">
+<span class="w-12 text-right">18:00</span>
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+</div>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-outline">
+<span class="w-12 text-right">19:00</span>
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Terminal Schedule Input Bar -->
+<div class="w-full px-space-sm pb-space-sm select-none">
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-md flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-sm">
+<!-- CLI Input Prompt -->
+<div class="flex items-center gap-space-sm flex-1">
+<span class="text-primary font-bold font-headline-sm text-headline-sm select-none">:</span>
+<div class="font-body-md text-body-md text-on-surface flex items-center flex-wrap gap-1 w-full">
+<span class="text-secondary font-bold">schedule</span>
+<span class="text-tertiary">15:30</span>
+<span class="text-primary">"1-on-1 with Alex"</span>
+<span class="text-on-surface-variant font-mono">--tag=1on1</span>
+<span class="text-outline-variant font-mono">--len=30m</span>
+<!-- Pulsing Block Cursor -->
+<span class="inline-block w-2.5 h-4 bg-primary animate-pulse ml-0.5"></span>
+</div>
+</div>
+<!-- Action Key Helpers -->
+<div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant self-end md:self-auto">
+<span class="flex items-center gap-1">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface">&lt;CR&gt;</span>
+<span>execute</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface">&lt;Tab&gt;</span>
+<span>autocomplete</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-error">&lt;Esc&gt;</span>
+<span>clear</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Inline Micro-Interactions Script for vim-like navigation cues -->
+<script>
+    (function initCalendarLedger() {
+      // Hotkey listener for vim-like feedback
+      window.addEventListener('keydown', function(e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        
+        // 't' key triggers visual feedback on current day
+        if (e.key === 't' || e.key === 'T') {
+          const cursorDay = document.querySelector('.bg-primary.text-on-primary');
+          if (cursorDay) {
+            cursorDay.classList.add('scale-95');
+            setTimeout(() => cursorDay.classList.remove('scale-95'), 120);
+          }
+        }
+      });
+    })();
+  </script>
+</div></main></div><footer class="fixed bottom-0 left-0 right-0 h-6 bg-surface-container-lowest border-t border-outline-variant/40 flex items-center justify-between z-40 select-none font-label-sm text-label-sm"><div class="flex items-center h-full"><div class="h-full px-space-md bg-primary text-on-primary font-bold flex items-center">NORMAL</div><div class="h-full px-space-md bg-surface-container-high text-on-surface flex items-center border-r border-outline-variant/30">~/vault/journal/2025-10-24.md [RO]</div><div class="hidden md:flex h-full px-space-sm bg-surface-container-lowest text-on-surface-variant items-center border-r border-outline-variant/30">utf-8 [unix]</div><div class="hidden md:flex h-full px-space-sm bg-surface-container-lowest text-secondary items-center">markdown</div></div><div class="flex items-center h-full"><div class="hidden lg:flex h-full px-space-md text-on-surface-variant items-center border-l border-outline-variant/30 gap-space-sm"><span>hjkl: nav</span><span class="text-outline">|</span><span>:help</span><span class="text-outline">|</span><span>&lt;C-p&gt; omni</span></div><div class="h-full px-space-md bg-surface-container-high text-primary font-bold flex items-center border-l border-outline-variant/30">Ln 42, Col 18</div><div class="h-full px-space-sm bg-surface-container-lowest text-on-surface-variant flex items-center">100%</div></div></footer></body></html>

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "inverse-primary": "#006e21",
+          "secondary": "#a2c9ff",
+          "error": "#ffb4ab",
+          "tertiary-container": "#bb8bfe",
+          "surface-container-high": "#282a2e",
+          "background": "#111318",
+          "surface-tint": "#67df70",
+          "primary": "#67df70",
+          "inverse-on-surface": "#2f3035",
+          "on-tertiary-container": "#4c188b",
+          "surface-dim": "#111318",
+          "error-container": "#93000a",
+          "on-secondary-fixed": "#001c38",
+          "inverse-surface": "#e2e2e8",
+          "surface-container-lowest": "#0c0e12",
+          "surface": "#111318",
+          "on-background": "#e2e2e8",
+          "surface-container": "#1e2024",
+          "on-secondary-fixed-variant": "#004882",
+          "primary-fixed-dim": "#67df70",
+          "on-primary-container": "#004311",
+          "tertiary": "#d8baff",
+          "outline": "#879484",
+          "on-secondary": "#00315c",
+          "on-primary": "#00390d",
+          "on-secondary-container": "#f0f4ff",
+          "secondary-container": "#0071c7",
+          "tertiary-fixed": "#eddcff",
+          "primary-fixed": "#83fc89",
+          "on-error-container": "#ffdad6",
+          "outline-variant": "#3e4a3c",
+          "surface-container-highest": "#333539",
+          "on-surface": "#e2e2e8",
+          "surface-variant": "#333539",
+          "on-tertiary": "#430882",
+          "on-primary-fixed-variant": "#005317",
+          "on-surface-variant": "#bdcab8",
+          "on-error": "#690005",
+          "tertiary-fixed-dim": "#d8baff",
+          "primary-container": "#3fb950",
+          "on-tertiary-fixed-variant": "#5b2b9a",
+          "secondary-fixed-dim": "#a2c9ff",
+          "surface-container-low": "#1a1c20",
+          "on-primary-fixed": "#002105",
+          "on-tertiary-fixed": "#290055",
+          "surface-bright": "#37393e",
+          "secondary-fixed": "#d3e4ff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-lg": "1rem",
+          "gutter": "0.5rem",
+          "space-xs": "0.25rem",
+          "space-xl": "1.5rem",
+          "gutter-mobile": "0.25rem",
+          "space-md": "0.75rem",
+          "margin": "0.75rem",
+          "margin-mobile": "0.5rem",
+          "space-sm": "0.375rem"
+        },
+        "fontFamily": {
+          "headline-sm": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "JetBrains Mono"
+          ],
+          "headline-lg": [
+            "JetBrains Mono"
+          ],
+          "body-sm": [
+            "JetBrains Mono"
+          ],
+          "headline-lg-mobile": [
+            "JetBrains Mono"
+          ],
+          "label-lg": [
+            "JetBrains Mono"
+          ],
+          "label-sm": [
+            "JetBrains Mono"
+          ],
+          "label-md": [
+            "JetBrains Mono"
+          ],
+          "body-lg": [
+            "JetBrains Mono"
+          ],
+          "headline-md": [
+            "JetBrains Mono"
+          ]
+        },
+        "fontSize": {
+          "headline-sm": [
+            "1rem",
+            {
+              "lineHeight": "1.375rem",
+              "letterSpacing": "0em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-md": [
+            "0.8125rem",
+            {
+              "lineHeight": "1.375rem",
+              "letterSpacing": "0em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "1.75rem",
+            {
+              "lineHeight": "2.25rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "0.75rem",
+            {
+              "lineHeight": "1.125rem",
+              "letterSpacing": "0.01em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg-mobile": [
+            "1.375rem",
+            {
+              "lineHeight": "1.75rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-lg": [
+            "0.8125rem",
+            {
+              "lineHeight": "1rem",
+              "letterSpacing": "0.05em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-sm": [
+            "0.6875rem",
+            {
+              "lineHeight": "0.75rem",
+              "letterSpacing": "0.08em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "0.75rem",
+            {
+              "lineHeight": "0.875rem",
+              "letterSpacing": "0.06em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-lg": [
+            "0.9375rem",
+            {
+              "lineHeight": "1.5rem",
+              "letterSpacing": "0em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "1.25rem",
+            {
+              "lineHeight": "1.625rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen"><header class="fixed top-0 left-0 right-0 z-40 bg-surface-container-lowest border-b border-outline-variant/40"><div class="h-8 px-margin flex items-center justify-between bg-surface-container-low border-b border-outline-variant/30 select-none"><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1.5 mr-space-sm"><span class="w-3 h-3 rounded-full bg-error inline-block"></span><span class="w-3 h-3 rounded-full bg-tertiary-container inline-block"></span><span class="w-3 h-3 rounded-full bg-primary inline-block"></span></div><img alt="term:note CLI Logo" class="h-4 w-auto object-contain mr-1" src="https://lh3.googleusercontent.com/aida/AEtjO1VxzeZ_iaPGgh9_WljxUqQkvXapD0JechYs8ETa9izukH-5eTrZEeUuyhvu2DrHGtQQYm0ADGJ-PNWPrMndkY_Tk-Aox4zdDGPt9SVwZuEuqoFGzuXQr79gqHBOxMEIiLrv0nS1BNPqj4P3SHCjgTRWB491aS-5ZoCj5geWrZJMUwpF1HXKxbbwkhndjpFqO3OpoiZhtsJrwkGW27s7NqHJ-ynpfl6VglSn1pjvSCJk3puAvtw1F0TUDlxb"/><span class="font-label-sm text-label-sm text-on-surface-variant font-semibold tracking-wider">term:note</span><span class="text-outline-variant font-label-sm text-label-sm">—</span><span class="font-label-sm text-label-sm text-on-surface">tmux:0 [daily*]</span><span class="font-label-sm text-label-sm text-outline">80x24</span></div><div class="hidden md:flex items-center gap-space-md"><span class="font-label-sm text-label-sm text-secondary flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">fork_right</span> main </span><span class="font-label-sm text-label-sm text-on-surface-variant">MEM <span class="text-primary">42%</span></span><span class="font-label-sm text-label-sm text-on-surface-variant">CPU <span class="text-primary">12%</span></span></div><div class="flex items-center gap-space-sm"><div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[12px]">person</span></div></div></div><div class="h-8 px-margin flex items-center justify-between bg-surface-container-lowest border-b border-outline-variant/30 overflow-x-auto"><nav class="flex items-center h-full" data-active-classes="bg-surface text-primary border-t-2 border-primary"><a class="h-full px-space-md flex items-center font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border-r border-outline-variant/30 transition-colors whitespace-nowrap" data-path="journal-buffer" href="#">[1] ~/daily.md</a><a aria-current="page" class="h-full px-space-md flex items-center font-label-md transition-colors whitespace-nowrap bg-surface text-primary border-t-2 border-primary" data-path="todo-matrix" href="#">[2] :tasks</a><a class="h-full px-space-md flex items-center font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border-r border-outline-variant/30 transition-colors whitespace-nowrap" data-path="agenda-heatmap" href="#">[3] :calendar</a><a class="h-full px-space-md flex items-center font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border-r border-outline-variant/30 transition-colors whitespace-nowrap" data-path="fuzzy-finder" href="#">[4] :find</a><a class="h-full px-space-md flex items-center font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border-r border-outline-variant/30 transition-colors whitespace-nowrap" data-path="vault-settings" href="#">[5] :config</a></nav><div class="hidden lg:flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant"><span class="bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant text-on-surface">&lt;Space&gt;</span><span>leader</span><span class="bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant text-on-surface">:w</span><span>write</span><span class="bg-surface-container-high px-1.5 py-0.5 rounded border border-outline-variant text-on-surface">:q</span><span>quit</span></div></div><div class="h-8 px-margin flex items-center justify-between bg-surface-container-lowest gap-space-md"><div class="flex items-center gap-space-sm flex-1 max-w-xl"><span class="text-secondary font-bold font-label-md text-label-md">&gt;</span><input class="w-full bg-transparent border-0 outline-none font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:ring-0 px-0" placeholder="type :command or search fuzzy terms (e.g. :tag deepwork)..." type="text"/></div><div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant"><span class="hidden sm:inline"><span class="text-secondary">&lt;Space&gt;ff</span> Find</span><span class="hidden sm:inline"><span class="text-primary">&lt;Space&gt;w</span> Save</span><span class="text-error">&lt;Esc&gt;</span></div></div></header><aside class="fixed left-0 top-24 bottom-6 w-64 bg-surface-container-lowest border-r border-outline-variant/40 flex flex-col z-30"><div class="h-7 px-space-sm flex items-center justify-between bg-surface-container-low border-b border-outline-variant/30"><span class="font-label-sm text-label-sm text-on-surface font-semibold tracking-wider uppercase">NERDTree :: vault/</span><span class="font-label-sm text-label-sm text-outline">[dir: 4]</span></div><div class="flex-1 overflow-y-auto p-space-sm font-body-sm text-body-sm leading-relaxed"><div class="text-outline font-label-sm text-label-sm mb-space-xs uppercase tracking-wider">Buffer Navigation</div><nav class="flex flex-col space-y-0.5" data-active-classes="bg-surface-container-high text-primary border-l-2 border-primary"><a class="px-space-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors flex items-center justify-between" data-path="journal-buffer" href="#"><span>▾  daily/</span><span class="text-[10px] text-primary font-bold">active</span></a><a aria-current="page" class="pl-space-md pr-space-sm py-1 rounded transition-colors flex items-center justify-between bg-surface-container-high text-primary border-l-2 border-primary" data-path="todo-matrix" href="#"><span>├──  tasks.todo</span><span class="text-[10px] text-tertiary">[9]</span></a><a class="pl-space-md pr-space-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors flex items-center justify-between" data-path="agenda-heatmap" href="#"><span>├──  agenda.cal</span><span class="text-[10px] text-secondary">[today]</span></a><a class="pl-space-md pr-space-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors flex items-center justify-between" data-path="fuzzy-finder" href="#"><span>└──  finder.idx</span><span class="text-[10px] text-outline">420f</span></a><a class="px-space-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors flex items-center justify-between mt-space-sm" data-path="vault-settings" href="#"><span>▸  .config/nvim</span><span class="text-[10px] text-outline">lua</span></a></nav></div><div class="p-space-sm bg-surface-container-low border-t border-outline-variant/30 font-label-sm text-label-sm text-on-surface-variant"><div class="flex items-center justify-between"><span>Git Status</span><span class="text-primary">● clean</span></div></div></aside><div class="pl-64"><main class="w-full pt-24 pb-6 min-h-screen bg-surface"><div class="flex flex-col w-full font-body-md text-on-surface">
+<!-- Dynamic Matrix Control Ribbon -->
+<div class="px-space-md py-space-sm bg-surface-container-lowest flex flex-wrap items-center justify-between gap-space-sm shadow-sm select-none">
+<div class="flex flex-wrap items-center gap-space-sm font-label-md text-label-md">
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-secondary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[13px] text-secondary">terminal</span> filter:
+      </span>
+<span class="text-primary font-bold">status:pending</span>
+<span class="text-tertiary">+work</span>
+<span class="px-1.5 py-0.5 rounded bg-error/20 text-error font-bold text-[11px]">priority:H</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">(3 active | 12 total)</span>
+</div>
+<!-- Quick action keyhints -->
+<div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1 hover:text-on-surface cursor-pointer transition-colors" onclick="focusCmdInput('task add ')">
+<span class="bg-surface-container-high px-1 py-0.2 rounded text-primary font-bold">[a]</span> add task
+      </span>
+<span class="flex items-center gap-1 hover:text-on-surface cursor-pointer transition-colors" onclick="focusCmdInput('filter ')">
+<span class="bg-surface-container-high px-1 py-0.2 rounded text-secondary font-bold">[/]</span> search
+      </span>
+<span class="flex items-center gap-1 text-on-surface-variant">
+<span class="bg-surface-container-high px-1 py-0.2 rounded text-outline font-bold">[q]</span> quit
+      </span>
+</div>
+</div>
+<!-- Operational Metric Stats (Sparklines & Velocity) -->
+<div class="p-space-md grid grid-cols-1 md:grid-cols-4 gap-space-sm">
+<div class="p-space-md rounded bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Sprint Velocity</span>
+<span class="material-symbols-outlined text-primary text-[16px]">speed</span>
+</div>
+<div class="flex items-baseline gap-space-sm mt-1">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">38.4</span>
+<span class="font-label-sm text-label-sm text-primary">+12.5% vs avg</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden mt-2">
+<div class="bg-primary h-full rounded-full" style="width: 74%"></div>
+</div>
+</div>
+<div class="p-space-md rounded bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Burn-up Ratio</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">monitoring</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<div>
+<span class="font-headline-md text-headline-md font-bold text-on-surface">84.2%</span>
+<span class="font-label-sm text-label-sm text-secondary block">16/19 points</span>
+</div>
+<!-- Sparkline SVG -->
+<svg class="w-20 h-7 text-secondary" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 100 30">
+<polyline points="0,25 20,22 40,15 60,18 80,8 100,4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+</svg>
+</div>
+</div>
+<div class="p-space-md rounded bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Active Cycle Timer</span>
+<span class="material-symbols-outlined text-tertiary text-[16px]">timer</span>
+</div>
+<div class="flex items-baseline gap-space-sm mt-1">
+<span class="font-headline-md text-headline-md font-bold text-tertiary animate-pulse" id="global-timer">01:42:15</span>
+<span class="font-label-sm text-label-sm text-outline">task #101</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 pomodoros logged today</span>
+</div>
+<div class="p-space-md rounded bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Health Status</span>
+<span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+</div>
+<div class="flex items-baseline gap-space-sm mt-1">
+<span class="font-headline-md text-headline-md font-bold text-primary">OPTIMAL</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">0 blockers</span>
+</div>
+<div class="flex gap-1 mt-1">
+<span class="h-1.5 flex-1 rounded bg-primary"></span>
+<span class="h-1.5 flex-1 rounded bg-primary"></span>
+<span class="h-1.5 flex-1 rounded bg-primary"></span>
+<span class="h-1.5 flex-1 rounded bg-surface-container-highest"></span>
+</div>
+</div>
+</div>
+<!-- Kanban Matrix Columns (TUI Panes) -->
+<div class="px-space-md pb-space-lg grid grid-cols-1 lg:grid-cols-3 gap-space-md flex-1">
+<!-- COLUMN 1: BACKLOG / INBOX -->
+<div class="flex flex-col bg-surface-container-low rounded shadow-sm overflow-hidden min-h-[580px]">
+<!-- Column Header -->
+<div class="px-space-md py-space-sm bg-surface-container flex items-center justify-between select-none">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-outline font-bold">┌─</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-wide">[BACKLOG / INBOX]</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-bold">(5)</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-outline">
+<span class="hover:text-primary cursor-pointer" title="Sort by priority">sort:prio</span>
+<span>─┐</span>
+</div>
+</div>
+<!-- Task Items -->
+<div class="p-space-sm flex flex-col gap-space-sm overflow-y-auto flex-1">
+<!-- Task Item #104 -->
+<div class="p-space-md rounded bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-secondary font-bold">#104</span>
+<span class="px-1.5 py-0.2 rounded bg-tertiary-container/30 text-tertiary font-label-sm text-label-sm font-semibold">+ops</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-label-sm text-label-sm font-semibold">+k8s</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-bold">P2</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">
+            Configure ingress controller rate limiting &amp; TLS cert auto-rotation
+          </p>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-tertiary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">alarm</span> due 2025-10-27
+            </span>
+<span class="text-outline group-hover:text-primary transition-colors font-bold">ciw edit</span>
+</div>
+</div>
+<!-- Task Item #108 (Targeted / Active Cursor Row) -->
+<div class="p-space-md rounded bg-surface-container-high shadow-md cursor-pointer relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-secondary"></div>
+<div class="flex items-start justify-between gap-space-sm mb-1 pl-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-primary font-bold">#108</span>
+<span class="px-1.5 py-0.2 rounded bg-primary-container/30 text-primary font-label-sm text-label-sm font-semibold">+research</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-label-sm text-label-sm font-semibold">+perf</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-error-container text-on-error-container font-bold">P1 HIGH</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-semibold leading-snug pl-1">
+            Benchmark SIMD-accelerated JSON parser vs serde_json
+          </p>
+<!-- Vim Motion Hints on focused item -->
+<div class="flex flex-wrap items-center justify-between mt-space-sm pt-space-xs pl-1 font-label-sm text-label-sm">
+<span class="text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">warning</span> due in 14h
+            </span>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm">
+<span class="text-secondary font-bold">j/k nav</span>
+<span class="text-outline">|</span>
+<span class="text-error font-bold hover:underline cursor-pointer">dd del</span>
+<span class="text-outline">|</span>
+<span class="text-primary font-bold hover:underline cursor-pointer">m move</span>
+</div>
+</div>
+</div>
+<!-- Task Item #112 -->
+<div class="p-space-md rounded bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-secondary font-bold">#112</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">+docs</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-bold">P3</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">
+            Update architecture diagram with event-driven sync broker
+          </p>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">schedule</span> due 2025-10-31
+            </span>
+<span class="text-outline group-hover:text-on-surface transition-colors">3 subtasks</span>
+</div>
+</div>
+<!-- Task Item #115 -->
+<div class="p-space-md rounded bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-secondary font-bold">#115</span>
+<span class="px-1.5 py-0.2 rounded bg-tertiary-container/30 text-tertiary font-label-sm text-label-sm font-semibold">+frontend</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-bold">P2</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">
+            Fix focus trap in fuzzy finder modal when Esc is held
+          </p>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-outline">due 2025-11-02</span>
+<span class="text-outline">#cli-issue</span>
+</div>
+</div>
+<!-- Task Item #119 -->
+<div class="p-space-md rounded bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-secondary font-bold">#119</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">+sec</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-error-container text-on-error-container font-bold">P1</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">
+            Rotate gpg signing keys for nightly release artifacts
+          </p>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-outline">due 2025-10-29</span>
+<span class="text-outline">bot:security</span>
+</div>
+</div>
+</div>
+<!-- Quick Add Item Footer -->
+<div class="p-space-sm bg-surface-container text-center font-label-sm text-label-sm text-outline hover:text-primary cursor-pointer transition-colors" onclick="focusCmdInput('task add backlog: ')">
+        + [a] add new item to backlog...
+      </div>
+</div>
+<!-- COLUMN 2: IN_PROGRESS / RUNNING -->
+<div class="flex flex-col bg-surface-container-low rounded shadow-sm overflow-hidden min-h-[580px]">
+<!-- Column Header -->
+<div class="px-space-md py-space-sm bg-surface-container flex items-center justify-between select-none">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-primary font-bold">├─</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold tracking-wide">[IN_PROGRESS / RUNNING]</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-primary-container text-on-primary-container font-bold">(3)</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-primary">
+<span class="animate-pulse">● active</span>
+<span class="text-outline">─┤</span>
+</div>
+</div>
+<!-- Task Items -->
+<div class="p-space-sm flex flex-col gap-space-sm overflow-y-auto flex-1">
+<!-- Task Item #101: Glowing Active Focus Card -->
+<div class="p-space-md rounded bg-surface-container-high shadow-xl cursor-pointer relative overflow-hidden transition-all duration-200">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>
+<div class="flex items-start justify-between gap-space-sm mb-1.5 pl-1.5">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-primary font-bold">#101</span>
+<span class="px-1.5 py-0.2 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">bolt</span> P0 CRITICAL
+              </span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-primary text-on-primary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">timelapse</span> RUNNING
+            </span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold leading-snug pl-1.5">
+            Implement Zero-Copy serialization in Rust
+          </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 pl-1.5">
+            Using rkyv with aligned byte slices. Bypassing protobuf memory allocations on IPC message paths.
+          </p>
+<!-- Progress Bar & Active Session Timer -->
+<div class="mt-space-md p-space-sm rounded bg-surface-container-lowest pl-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-semibold">Progress</span>
+<span class="text-primary font-bold font-label-sm text-label-sm">[████████░░] 80%</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 80%"></div>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 font-label-sm text-label-sm">
+<span class="text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">timer</span> ⏱ 01:42:15
+              </span>
+<span class="text-on-surface-variant font-label-sm">8 of 10 tests passing</span>
+</div>
+</div>
+<!-- Shortcuts on this focused card -->
+<div class="flex items-center justify-between mt-space-sm pt-space-xs pl-1.5 font-label-sm text-label-sm">
+<span class="text-secondary hover:underline">&lt;Space&gt;x complete</span>
+<span class="text-outline font-label-sm">branch: feat/zero-copy</span>
+</div>
+</div>
+<!-- Task Item #103 -->
+<div class="p-space-md rounded bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-secondary font-bold">#103</span>
+<span class="px-1.5 py-0.2 rounded bg-error-container/40 text-error font-label-sm text-label-sm font-bold">P1</span>
+<span class="px-1.5 py-0.2 rounded bg-secondary-container/40 text-secondary font-label-sm text-label-sm font-semibold">+engine</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">assigned: @self</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">
+            Review PR #442 on storage engine WAL recovery routines
+          </p>
+<div class="mt-space-sm p-space-xs rounded bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant flex items-center justify-between">
+<span class="text-primary font-label-sm">[████░░░░░░] 40%</span>
+<span>⏱ 00:28:10</span>
+</div>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-outline">due today 18:00</span>
+<span class="text-outline group-hover:text-primary transition-colors">diff: +382 / -119</span>
+</div>
+</div>
+<!-- Task Item #107 -->
+<div class="p-space-md rounded bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-secondary font-bold">#107</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">+infra</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface font-bold">P2</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium leading-snug">
+            Draft ADR-014: Raft state persistence to NVMe via direct I/O
+          </p>
+<div class="mt-space-sm p-space-xs rounded bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant flex items-center justify-between">
+<span class="text-secondary font-label-sm">[██████░░░░] 60%</span>
+<span>⏱ 00:54:00</span>
+</div>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-outline">due tomorrow</span>
+<span class="text-outline group-hover:text-on-surface transition-colors">RFC draft</span>
+</div>
+</div>
+</div>
+<!-- Quick Add Item Footer -->
+<div class="p-space-sm bg-surface-container text-center font-label-sm text-label-sm text-outline hover:text-primary cursor-pointer transition-colors" onclick="focusCmdInput('task add active: ')">
+        + [a] add new item to active...
+      </div>
+</div>
+<!-- COLUMN 3: RESOLVED / ARCHIVED -->
+<div class="flex flex-col bg-surface-container-low rounded shadow-sm overflow-hidden min-h-[580px]">
+<!-- Column Header -->
+<div class="px-space-md py-space-sm bg-surface-container flex items-center justify-between select-none">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-outline font-bold">├─</span>
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-semibold tracking-wide">[RESOLVED / ARCHIVED]</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-bold">(4)</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-outline">
+<span class="hover:text-secondary cursor-pointer" title="Purge resolved tasks">clean</span>
+<span>─┘</span>
+</div>
+</div>
+<!-- Task Items (Dimmed / Strikethrough) -->
+<div class="p-space-sm flex flex-col gap-space-sm overflow-y-auto flex-1 opacity-80 hover:opacity-100 transition-opacity">
+<!-- Task Item #098 -->
+<div class="p-space-md rounded bg-surface-container/60 hover:bg-surface-container transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-primary font-bold">✓ #098</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-label-sm text-label-sm">+devops</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-outline">P1</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant line-through leading-snug">
+            Deploy staging cluster on us-west-2 with terraform module v3
+          </p>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-outline">
+<span class="text-primary font-bold">[took 45m]</span>
+<span>closed @ 11:32</span>
+</div>
+</div>
+<!-- Task Item #097 -->
+<div class="p-space-md rounded bg-surface-container/60 hover:bg-surface-container transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-primary font-bold">✓ #097</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-label-sm text-label-sm">+bench</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-outline">P0</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant line-through leading-snug">
+            Hotfix memory leak in socket connection pooling reaper
+          </p>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-outline">
+<span class="text-primary font-bold">[took 1h 12m]</span>
+<span>closed @ 09:14</span>
+</div>
+</div>
+<!-- Task Item #095 -->
+<div class="p-space-md rounded bg-surface-container/60 hover:bg-surface-container transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-primary font-bold">✓ #095</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-label-sm text-label-sm">+cli</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-outline">P2</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant line-through leading-snug">
+            Integrate JetBrains Mono ligature support in webgl buffer renderer
+          </p>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-outline">
+<span class="text-primary font-bold">[took 2h 05m]</span>
+<span>closed yesterday</span>
+</div>
+</div>
+<!-- Task Item #091 -->
+<div class="p-space-md rounded bg-surface-container/60 hover:bg-surface-container transition-colors shadow-sm cursor-pointer group">
+<div class="flex items-start justify-between gap-space-sm mb-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-primary font-bold">✓ #091</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-outline font-label-sm text-label-sm">+auth</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-outline">P1</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant line-through leading-snug">
+            Audit OAuth2 PKCE callback handler state parameter verification
+          </p>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs font-label-sm text-label-sm text-outline">
+<span class="text-primary font-bold">[took 30m]</span>
+<span>closed yesterday</span>
+</div>
+</div>
+</div>
+<!-- Archive Action Footer -->
+<div class="p-space-sm bg-surface-container text-center font-label-sm text-label-sm text-outline hover:text-secondary cursor-pointer transition-colors" onclick="focusCmdInput('task archive --all')">
+        [shift+g] export completed items to journal.md
+      </div>
+</div>
+</div>
+<!-- Command Line Interface (CLI Input Dock) -->
+<div class="mx-space-md mb-space-sm p-space-sm rounded bg-surface-container-lowest shadow-lg">
+<div class="flex items-center gap-space-sm px-space-xs">
+<!-- Vim Mode Block -->
+<span class="px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm font-bold uppercase tracking-wider select-none">
+        -- COMMAND --
+      </span>
+<span class="text-secondary font-bold font-label-md text-label-md select-none">:</span>
+<!-- Command Input with Syntax Highlighting Simulation -->
+<div class="flex-1 relative flex items-center">
+<input autocomplete="off" class="w-full bg-transparent border-0 outline-none font-body-md text-body-md text-on-surface focus:ring-0 px-0 tracking-wide" id="tui-cmd-input" spellcheck="false" type="text" value='task add "Implement raft log compaction" prio:P1 tag:consensus due:2025-10-28'/>
+<!-- Terminal Blinking Block Cursor -->
+<span class="inline-block w-2 h-4 bg-primary animate-pulse ml-0.5 select-none"></span>
+</div>
+<div class="flex items-center gap-space-sm select-none">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-outline cursor-pointer hover:text-on-surface" onclick="executeCmd()">
+          &lt;CR&gt; execute
+        </span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-error cursor-pointer" onclick="clearCmd()">
+          &lt;Esc&gt;
+        </span>
+</div>
+</div>
+</div>
+<!-- Keymap Cheatstrip Footer Bar -->
+<div class="px-space-md py-space-xs bg-surface-container-lowest flex flex-wrap items-center justify-between gap-space-sm text-on-surface-variant font-label-sm text-label-sm select-none">
+<div class="flex flex-wrap items-center gap-space-md">
+<span class="flex items-center gap-1.5">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface font-semibold">&lt;Space&gt;x</span> toggle complete
+      </span>
+<span class="text-outline">|</span>
+<span class="flex items-center gap-1.5">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface font-semibold">&lt;Space&gt;p</span> change prio
+      </span>
+<span class="text-outline">|</span>
+<span class="flex items-center gap-1.5">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface font-semibold">m</span> move col
+      </span>
+<span class="text-outline">|</span>
+<span class="flex items-center gap-1.5">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface font-semibold">dd</span> drop
+      </span>
+<span class="text-outline">|</span>
+<span class="flex items-center gap-1.5">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface font-semibold">u</span> undo
+      </span>
+</div>
+<div class="flex items-center gap-space-sm text-outline">
+<span>matrix-buf: 3 cols</span>
+<span>•</span>
+<span class="text-primary font-bold">TASKWARRIOR-VIM v2.4</span>
+</div>
+</div>
+</div>
+<script>
+  // Terminal timer simulation
+  let seconds = 15;
+  let minutes = 42;
+  let hours = 1;
+
+  setInterval(() => {
+    seconds++;
+    if (seconds >= 60) {
+      seconds = 0;
+      minutes++;
+      if (minutes >= 60) {
+        minutes = 0;
+        hours++;
+      }
+    }
+    const fmt = (n) => String(n).padStart(2, '0');
+    const timerEl = document.getElementById('global-timer');
+    if (timerEl) {
+      timerEl.textContent = `${fmt(hours)}:${fmt(minutes)}:${fmt(seconds)}`;
+    }
+  }, 1000);
+
+  function focusCmdInput(prefix = '') {
+    const input = document.getElementById('tui-cmd-input');
+    if (input) {
+      input.value = prefix;
+      input.focus();
+    }
+  }
+
+  function clearCmd() {
+    const input = document.getElementById('tui-cmd-input');
+    if (input) {
+      input.value = '';
+      input.blur();
+    }
+  }
+
+  function executeCmd() {
+    const input = document.getElementById('tui-cmd-input');
+    if (input && input.value.trim() !== '') {
+      alert(`[term:note] Executed: :${input.value}`);
+      input.value = '';
+    }
+  }
+
+  // Keyboard shortcut listener for interactive TUI feel
+  window.addEventListener('keydown', (e) => {
+    // If typing in input, let normal input behavior proceed unless Esc/Enter
+    if (document.activeElement.id === 'tui-cmd-input') {
+      if (e.key === 'Escape') {
+        clearCmd();
+      } else if (e.key === 'Enter') {
+        executeCmd();
+      }
+      return;
+    }
+
+    if (e.key === ':') {
+      e.preventDefault();
+      focusCmdInput('');
+    } else if (e.key === 'a') {
+      e.preventDefault();
+      focusCmdInput('task add ');
+    } else if (e.key === '/') {
+      e.preventDefault();
+      focusCmdInput('filter ');
+    }
+  });
+</script></main></div><footer class="fixed bottom-0 left-0 right-0 h-6 bg-surface-container-lowest border-t border-outline-variant/40 flex items-center justify-between z-40 select-none font-label-sm text-label-sm"><div class="flex items-center h-full"><div class="h-full px-space-md bg-primary text-on-primary font-bold flex items-center">NORMAL</div><div class="h-full px-space-md bg-surface-container-high text-on-surface flex items-center border-r border-outline-variant/30">~/vault/journal/2025-10-24.md [RO]</div><div class="hidden md:flex h-full px-space-sm bg-surface-container-lowest text-on-surface-variant items-center border-r border-outline-variant/30">utf-8 [unix]</div><div class="hidden md:flex h-full px-space-sm bg-surface-container-lowest text-secondary items-center">markdown</div></div><div class="flex items-center h-full"><div class="hidden lg:flex h-full px-space-md text-on-surface-variant items-center border-l border-outline-variant/30 gap-space-sm"><span>hjkl: nav</span><span class="text-outline">|</span><span>:help</span><span class="text-outline">|</span><span>&lt;C-p&gt; omni</span></div><div class="h-full px-space-md bg-surface-container-high text-primary font-bold flex items-center border-l border-outline-variant/30">Ln 42, Col 18</div><div class="h-full px-space-sm bg-surface-container-lowest text-on-surface-variant flex items-center">100%</div></div></footer></body></html>
