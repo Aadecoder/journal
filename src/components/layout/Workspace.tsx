@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -8,6 +8,7 @@ import {
 } from 'react'
 import type { Pane, PreviewMode, View, VimMode } from '@/types'
 import { useVault } from '@/context/VaultContext'
+import { useAiReflection } from '@/hooks/useAiReflection'
 import { useGlobalKeymap } from '@/hooks/useGlobalKeymap'
 import { useMediaQuery, useVimEnabled } from '@/hooks/useMediaQuery'
 import { parentPath } from '@/lib/vault/filesystem'
@@ -30,6 +31,8 @@ import {
 import { HelpOverlay } from '@/components/overlays/HelpOverlay'
 import { VaultDialog } from '@/components/overlays/VaultDialog'
 import { PromptDialog } from '@/components/overlays/PromptDialog'
+import { AiReflectionDialog } from '@/components/ai/AiReflectionDialog'
+import { AiSettingsDialog } from '@/components/ai/AiSettingsDialog'
 import { Modal } from '@/components/ui/Modal'
 
 type PromptState =
@@ -51,6 +54,13 @@ function primaryPane(view: View): Pane {
 
 export function Workspace() {
   const vault = useVault()
+  const ai = useAiReflection()
+  const {
+    reflect: runAiReflection,
+    unloadModels: unloadAiModels,
+    refreshModels: refreshAiModels,
+    refreshRuntime: refreshAiRuntime,
+  } = ai
   const vimEnabled = useVimEnabled()
   const isWide = useMediaQuery('(min-width: 1280px)')
   const [view, setView] = useState<View>('journal')
@@ -63,6 +73,11 @@ export function Workspace() {
   )
   const [helpOpen, setHelpOpen] = useState(false)
   const [vaultOpen, setVaultOpen] = useState(false)
+  const [aiSettingsOpen, setAiSettingsOpen] = useState(false)
+  const [aiNotice, setAiNotice] = useState<{
+    ok: boolean
+    text: string
+  } | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [prompt, setPrompt] = useState<PromptState>(null)
   const [archiveOpen, setArchiveOpen] = useState(false)
@@ -75,10 +90,13 @@ export function Workspace() {
 
   const note = vault.activeNote
   const words = useMemo(() => wordCount(note?.content ?? ''), [note?.content])
+  const aiDialogOpen = ai.session !== null
   const anyOverlay =
     paletteMode !== null ||
     helpOpen ||
     vaultOpen ||
+    aiSettingsOpen ||
+    aiDialogOpen ||
     prompt !== null ||
     archiveOpen
   const childKeyboardEnabled = vimEnabled && !anyOverlay
@@ -164,6 +182,31 @@ export function Workspace() {
     else setActivePane('editor')
   }, [focusPane, vault, vimEnabled])
 
+  const analyzeToday = useCallback(async () => {
+    const key = todayKey()
+    const target = await vault.openDaily(key)
+    setSelectedDate(key)
+    setView('journal')
+    if (!target) return
+    setActivePane('editor')
+    void runAiReflection(target)
+  }, [runAiReflection, vault])
+
+  const reflectCurrentNote = useCallback(() => {
+    const target = vault.activeNote
+    if (!target?.date) return
+    void runAiReflection(target)
+  }, [runAiReflection, vault.activeNote])
+
+  const openAiSettings = useCallback(() => {
+    setAiSettingsOpen(true)
+  }, [])
+
+  const unloadFromCommand = useCallback(async () => {
+    const result = await unloadAiModels()
+    setAiNotice({ ok: result.ok, text: result.message })
+  }, [unloadAiModels])
+
   const openFinder = useCallback(() => {
     setPaletteMode('find')
     setMode('search')
@@ -243,6 +286,18 @@ export function Workspace() {
   }, [vimEnabled])
 
   useEffect(() => {
+    if (!aiSettingsOpen) return
+    void refreshAiModels()
+    void refreshAiRuntime()
+  }, [aiSettingsOpen, refreshAiModels, refreshAiRuntime])
+
+  useEffect(() => {
+    if (!aiNotice) return
+    const timer = window.setTimeout(() => setAiNotice(null), 6000)
+    return () => window.clearTimeout(timer)
+  }, [aiNotice])
+
+  useEffect(() => {
     if (view === 'journal' && activePane === 'calendar') {
       setActivePane('sidebar')
     }
@@ -288,6 +343,30 @@ export function Workspace() {
       keys: ['Space', 'd'],
       section: 'journal',
       run: () => void openToday(),
+    },
+    {
+      id: 'ai-reflect',
+      label: "AI: Analyze Today's Entry",
+      description:
+        'Generate a candid local reflection from today’s tasks, prose and streaks.',
+      section: 'ai',
+      run: () => void analyzeToday(),
+    },
+    {
+      id: 'ai-unload',
+      label: 'AI: Unload Model from VRAM',
+      description:
+        'Ask local Ollama to release the active model and free GPU memory.',
+      section: 'ai',
+      run: () => void unloadFromCommand(),
+    },
+    {
+      id: 'ai-settings',
+      label: 'AI: Configure Local Model',
+      description:
+        'Choose the Ollama model and include recent days as reflection context.',
+      section: 'ai',
+      run: openAiSettings,
     },
     {
       id: 'new-note',
@@ -432,7 +511,16 @@ export function Workspace() {
         return
       }
       if (key === 'p') {
-        if (helpOpen || vaultOpen || prompt || archiveOpen) return
+        if (
+          helpOpen ||
+          vaultOpen ||
+          aiSettingsOpen ||
+          aiDialogOpen ||
+          prompt ||
+          archiveOpen
+        ) {
+          return
+        }
         event.preventDefault()
         if (event.shiftKey) openCommands()
         else if (!paletteMode) openFinder()
@@ -441,6 +529,8 @@ export function Workspace() {
     window.addEventListener('keydown', handleShortcut, true)
     return () => window.removeEventListener('keydown', handleShortcut, true)
   }, [
+    aiDialogOpen,
+    aiSettingsOpen,
     archiveOpen,
     helpOpen,
     openCommands,
@@ -517,6 +607,16 @@ export function Workspace() {
                     onArchive={() => setArchiveOpen(true)}
                     canArchive={Boolean(note && !note.date)}
                     onNewNote={() => openNewNote()}
+                    ai={{
+                      loading: ai.runtime.loading,
+                      reachable: ai.runtime.reachable,
+                      modelCount: ai.runtime.models.length,
+                      totalVramBytes: ai.runtime.totalVramBytes,
+                      reflecting: ai.reflecting,
+                      error: ai.runtime.error,
+                    }}
+                    onAiReflect={reflectCurrentNote}
+                    onOpenAiSettings={openAiSettings}
                   />
                 </div>
                 {!isWide ? (
@@ -622,6 +722,28 @@ export function Workspace() {
 
       <HelpOverlay open={helpOpen} onClose={() => setHelpOpen(false)} />
       <VaultDialog open={vaultOpen} onClose={() => setVaultOpen(false)} />
+      <AiReflectionDialog
+        session={ai.session}
+        onClose={ai.closeReflection}
+        onRetry={ai.retryReflection}
+      />
+      {aiSettingsOpen ? (
+        <AiSettingsDialog
+          open
+          onClose={() => setAiSettingsOpen(false)}
+          settings={ai.settings}
+          onSettingsChange={ai.updateSettings}
+          models={ai.models}
+          modelsLoading={ai.modelsLoading}
+          modelsError={ai.modelsError}
+          onRefreshModels={() => void ai.refreshModels()}
+          onRefreshRuntime={() => void ai.refreshRuntime()}
+          runtime={ai.runtime}
+          reflecting={ai.reflecting}
+          unloading={ai.unloading}
+          onUnload={ai.unloadModels}
+        />
+      ) : null}
 
       <PromptDialog
         open={prompt !== null}
@@ -687,6 +809,42 @@ export function Workspace() {
           </p>
         </div>
       </Modal>
+
+      {aiNotice ? (
+        <div
+          className={
+            aiNotice.ok
+              ? 'fixed bottom-20 right-2 z-40 w-[min(92vw,420px)] animate-slide-in border border-blue/50 bg-panel px-3 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.45)] sm:right-3'
+              : 'fixed bottom-20 right-2 z-40 w-[min(92vw,420px)] animate-slide-in border border-red/50 bg-panel px-3 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.45)] sm:right-3'
+          }
+          role="status"
+        >
+          <div className="flex items-start gap-2">
+            {aiNotice.ok ? (
+              <Check size={12} className="mt-[2px] shrink-0 text-blue" />
+            ) : (
+              <span className="mt-[1px] shrink-0 font-semibold text-red">!</span>
+            )}
+            <p
+              className={
+                aiNotice.ok
+                  ? 'min-w-0 flex-1 break-words text-[9px] leading-4 text-muted'
+                  : 'min-w-0 flex-1 break-words text-[9px] leading-4 text-red'
+              }
+            >
+              {aiNotice.text}
+            </p>
+            <button
+              type="button"
+              onClick={() => setAiNotice(null)}
+              className="shrink-0 text-dim hover:text-fg"
+              aria-label="Dismiss AI notice"
+            >
+              <X size={12} />
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {vault.error ? (
         <div className="fixed bottom-9 right-2 z-40 w-[min(92vw,420px)] animate-slide-in border border-red/50 bg-panel px-3 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.45)] sm:right-3">

@@ -5,13 +5,19 @@ import {
   Eye,
   FileText,
   Folder,
+  LoaderCircle,
   Save,
+  Sparkles,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { ActiveNote, PreviewMode, SaveState, VimMode } from '@/types'
 import { cn } from '@/lib/utils'
 import { pluralize } from '@/lib/utils'
 import { IconButton } from '@/components/ui/IconButton'
+import {
+  AiStatusPill,
+  type AiStatusInfo,
+} from '@/components/ai/AiStatusPill'
 import { MarkdownPreview } from './MarkdownPreview'
 import { NoteCodeMirror } from './NoteCodeMirror'
 
@@ -33,6 +39,9 @@ interface NotePaneProps {
   onArchive: () => void
   canArchive: boolean
   onNewNote: () => void
+  ai: AiStatusInfo
+  onAiReflect: () => void
+  onOpenAiSettings: () => void
 }
 
 const modes: Array<{
@@ -64,6 +73,9 @@ export function NotePane({
   onArchive,
   canArchive,
   onNewNote,
+  ai,
+  onAiReflect,
+  onOpenAiSettings,
 }: NotePaneProps) {
   const previewRef = useRef<HTMLDivElement>(null)
 
@@ -145,7 +157,31 @@ export function NotePane({
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
-          <span className="mr-1 hidden text-[9px] text-dim sm:inline">
+          <AiStatusPill {...ai} onOpenSettings={onOpenAiSettings} />
+          <button
+            type="button"
+            onClick={onAiReflect}
+            disabled={!note.date || ai.reflecting}
+            aria-label="AI Reflect"
+            title={
+              !note.date
+                ? 'AI reflection is available in daily notes.'
+                : ai.reflecting
+                  ? 'A local reflection is already running.'
+                  : 'Analyze this entry with the local Ollama model.'
+            }
+            className="flex h-6 shrink-0 items-center gap-1 border border-blue/40 bg-blue/5 px-1.5 text-[8px] uppercase tracking-[0.06em] text-blue transition-colors hover:border-blue hover:bg-blue/10 disabled:border-line disabled:bg-transparent disabled:text-dim disabled:opacity-100"
+          >
+            {ai.reflecting ? (
+              <LoaderCircle size={10} className="animate-spin" />
+            ) : (
+              <Sparkles size={10} />
+            )}
+            <span className="hidden sm:inline">
+              {ai.reflecting ? 'reflecting' : 'ai reflect'}
+            </span>
+          </button>
+          <span className="mr-1 hidden text-[9px] text-dim lg:inline">
             {pluralize(words, 'word')}
           </span>
           <div className="flex items-center border border-line bg-canvas p-0.5">

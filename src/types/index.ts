@@ -73,3 +73,25 @@ export interface StreakStats {
   longest: number
   total: number
 }
+
+export interface AiSettings {
+  model: string
+  includePreviousDays: boolean
+}
+
+export type AiReflectionPhase =
+  | 'loading'
+  | 'streaming'
+  | 'saving'
+  | 'done'
+  | 'error'
+
+export interface AiReflectionSession {
+  phase: AiReflectionPhase
+  text: string
+  error: string | null
+  model: string
+  notePath: string
+  noteDate: string | null
+  written: boolean
+}

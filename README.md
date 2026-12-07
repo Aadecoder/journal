@@ -15,6 +15,8 @@ API.
 - **Markdown tasks** — toggle, add, and delete tasks without leaving the file
 - **Custom streaks** — define repeatable practices, check in daily, review
   GitHub-style heatmaps
+- **Local AI reflection** — a candid coach reviews today’s entry through Ollama
+  on your machine, writes under `## AI Reflection`, and never calls a cloud API
 - **Vim editor** — full motions on desktop, a blue block cursor in normal mode,
   and a red block cursor in insert mode
 - **Keyboard-first shell** — pane switching, fuzzy finder, command palette,
@@ -59,6 +61,68 @@ your-vault/
 The directory handle is remembered in IndexedDB, but browsers require a fresh
 user gesture after a restart. Use **Reconnect folder** when prompted. Permission
 is scoped to the selected directory.
+
+## Local AI reflections
+
+The optional AI coach runs entirely through a local
+[Ollama](https://ollama.com) server at `http://localhost:11434`. It never calls
+OpenAI, Anthropic, or any cloud endpoint, and your notes are not uploaded
+anywhere.
+
+1. Install Ollama and start the service:
+
+   ```bash
+   ollama serve
+   ```
+
+2. Pull the default model, or choose any model you already have:
+
+   ```bash
+   ollama pull qwen3.5:9b
+   ```
+
+   The settings dialog lists every model from `GET /api/tags`. Suggested picks
+   include `llama3.1:8b`, `deepseek-r1:8b`, and the default `qwen3.5:9b`.
+
+3. Allow the journal’s origin to reach Ollama, then restart the service with
+   that environment variable. For the Vite dev server:
+
+   ```bash
+   OLLAMA_ORIGINS=http://localhost:5173 ollama serve
+   ```
+
+   Use the exact origin printed by Vite, including the port. For `npm run
+   preview`, the default is `http://localhost:4173`. Browser CORS failures and a
+   stopped Ollama service look similar from inside the app; the AI settings
+   dialog shows both the connection error and the exact commands to run.
+
+4. Open a daily note and press **AI Reflect**, or run
+   **AI: Analyze Today's Entry** from the command palette.
+
+Every `/api/generate` and `/api/chat` request sends `keep_alive: 0`, so the model
+is released from VRAM as soon as the reflection finishes. The toolbar pill polls
+`GET /api/ps` and shows resident models or `vram 0`. Run
+**AI: Unload Model from VRAM** to explicitly send
+`{ "model": "<active_model>", "keep_alive": 0 }` and clear any model that is
+still resident. On an 8 GB GPU, prefer a quantized 8–9B model; idle VRAM stays
+free for games instead of holding the coach in memory.
+
+The reflection includes today’s tasks, journal prose, and streak check-ins, plus
+the streak definitions from `_journal/streaks.md`. It can optionally include the
+previous three existing daily notes; configure that and the model from the pill
+or the **AI: Configure Local Model** command. Existing AI reflections are
+excluded from the prompt.
+Generated Markdown is appended under `## AI Reflection` (or replaces that
+section when regenerated), and the normal autosave writes it to the `.md` file.
+Tasks and prose outside the section are preserved.
+
+### Running the app with local AI
+
+Ollama serves plain HTTP on localhost. If the journal itself is served from an
+HTTPS deployment, browsers may block the local request as mixed content or
+private-network access. For AI reflections, run the app locally (`npm run dev`
+or `npm run preview` at `http://localhost`). The rest of the app still works
+from a deployed HTTPS build, but local Ollama calls may not.
 
 ### Production build
 
@@ -226,8 +290,11 @@ diffs stay readable and history is portable.
    - Output directory: `dist`
 4. Deploy and open the HTTPS URL in a supported Chromium browser.
 
-No environment variables, server functions, or database are needed. Notes are
-written only to the directory chosen in your browser.
+No app-level environment variables, server functions, or database are needed.
+Notes are written only to the directory chosen in your browser. Local AI
+reflections still need Ollama on the machine viewing the app; an HTTPS
+deployment may be blocked from calling plain HTTP localhost, so use the local
+dev or preview server for AI.
 
 ## Scripts
 
@@ -244,6 +311,7 @@ written only to the directory chosen in your browser.
 ```text
 src/
 ├── components/
+│   ├── ai/            reflection dialog, settings, VRAM status pill
 │   ├── calendar/      calendar, mini calendar, heatmap
 │   ├── editor/        CodeMirror editor and Markdown preview
 │   ├── heatmap/       reusable activity heatmap
@@ -255,9 +323,10 @@ src/
 │   ├── tasks/         daily task panel
 │   └── ui/            shared primitives
 ├── context/           vault lifecycle, filesystem operations, autosave
-├── hooks/             keyboard and media-query hooks
+├── hooks/             keyboard, media-query, and AI reflection hooks
 ├── lib/
-│   ├── markdown/      frontmatter, daily notes, tasks, streaks
+│   ├── ai/            Ollama client, streaming, prompts, unload helpers
+│   ├── markdown/      frontmatter, daily notes, tasks, streaks, reflection
 │   └── vault/         File System Access API and IndexedDB persistence
 └── types/
 ```

@@ -71,10 +71,10 @@ interface VaultContextValue {
   initializeVault: () => Promise<void>
   refreshVault: () => Promise<void>
   openNote: (path: string) => Promise<void>
-  openDaily: (dateKey: string) => Promise<void>
+  openDaily: (dateKey: string) => Promise<ActiveNote | null>
   readNoteContent: (path: string) => Promise<string>
   updateActiveContent: (content: string) => void
-  saveNow: () => Promise<void>
+  saveNow: () => Promise<boolean>
   createNote: (folderPath: string, name: string) => Promise<string | null>
   createFolder: (folderPath: string, name: string) => Promise<string | null>
   archiveActiveNote: () => Promise<void>
@@ -153,7 +153,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   const saveTimerRef = useRef<number | null>(null)
   const mountedRef = useRef(true)
   const bootRef = useRef(false)
-  const saveNowRef = useRef<() => Promise<void>>(async () => {})
+  const saveNowRef = useRef<() => Promise<boolean>>(async () => true)
   const [savedHandle, setSavedHandle] =
     useState<FileSystemDirectoryHandle | null>(null)
 
@@ -179,7 +179,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const saveNow = useCallback(async () => {
+  const saveNow = useCallback(async (): Promise<boolean> => {
     clearSaveTimer()
     const note = activeRef.current
     const root = rootRef.current
@@ -187,14 +187,14 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       if (note && note.content === note.savedContent) {
         setSaveState('saved')
       }
-      return
+      return true
     }
 
     const contentToSave = note.content
     setSaveState('saving')
     try {
       await writeNote(root, note.path, contentToSave)
-      if (!mountedRef.current) return
+      if (!mountedRef.current) return true
       const current = activeRef.current
       if (current && current.path === note.path) {
         const next = {
@@ -209,6 +209,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
         )
       }
       setLastSavedAt(new Date())
+      return true
     } catch (cause) {
       if (mountedRef.current) {
         setSaveState('error')
@@ -218,6 +219,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
             : `Unable to write ${note.path}.`,
         )
       }
+      return false
     }
   }, [clearSaveTimer, updateDailyMetaForContent])
 
@@ -486,10 +488,10 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   )
 
   const openDaily = useCallback(
-    async (dateKey: string) => {
+    async (dateKey: string): Promise<ActiveNote | null> => {
       const handle = rootRef.current
-      if (!handle) return
-      if (activeRef.current?.date === dateKey) return
+      if (!handle) return null
+      if (activeRef.current?.date === dateKey) return activeRef.current
       await flushBeforeSwitch()
       try {
         const opened = await openDateInternal(
@@ -500,7 +502,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
           tree,
           notes,
         )
-        if (!opened) return
+        if (!opened) return null
         applyScan(
           handle,
           opened.tree,
@@ -511,12 +513,14 @@ export function VaultProvider({ children }: { children: ReactNode }) {
         updateActive(opened.note)
         setSaveState('saved')
         setError(null)
+        return opened.note
       } catch (cause) {
         setError(
           cause instanceof Error
             ? `Unable to open ${dateKey}: ${cause.message}`
             : `Unable to open ${dateKey}.`,
         )
+        return null
       }
     },
     [

@@ -95,6 +95,24 @@ const groups: Array<{ title: string; note?: string; shortcuts: Shortcut[] }> = [
     ],
   },
   {
+    title: 'local ai',
+    note: 'command palette',
+    shortcuts: [
+      {
+        keys: ['Ctrl', 'Shift', 'P'],
+        label: "AI: Analyze Today's Entry",
+      },
+      {
+        keys: ['Ctrl', 'Shift', 'P'],
+        label: 'AI: Unload Model from VRAM',
+      },
+      {
+        keys: ['Ctrl', 'Shift', 'P'],
+        label: 'AI: Configure Local Model',
+      },
+    ],
+  },
+  {
     title: 'streaks',
     shortcuts: [
       { keys: ['j'], label: 'next streak' },
