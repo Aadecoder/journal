@@ -15,7 +15,10 @@ import type { AiRuntimeState, AiUnloadResult } from '@/hooks/useAiReflection'
 import {
   DEFAULT_OLLAMA_MODEL,
   OLLAMA_BASE_URL,
+  OLLAMA_NUM_CTX,
   SUGGESTED_OLLAMA_MODELS,
+  isHttpsPage,
+  resolveInstalledModel,
   type OllamaModel,
 } from '@/lib/ai/ollama'
 import { cn, formatBytes, pluralize } from '@/lib/utils'
@@ -60,6 +63,11 @@ export function AiSettingsDialog({
   const model = settings.model.trim() || DEFAULT_OLLAMA_MODEL
   const installed = models.some((item) => item.name === model)
   const resident = runtime.models.find((item) => item.name === model)
+  const fallback =
+    !installed && models.length > 0
+      ? resolveInstalledModel(models, model)
+      : null
+  const httpsBlocked = isHttpsPage()
 
   const runUnload = async () => {
     setUnloadMessage(null)
@@ -78,7 +86,7 @@ export function AiSettingsDialog({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-[8px] uppercase tracking-[0.05em] text-dim">
             <ShieldCheck size={10} className="text-blue" />
-            notes stay on this machine · keep_alive=0
+            notes stay on this machine · keep_alive=0 · think=false
           </p>
           <button
             type="button"
@@ -91,6 +99,24 @@ export function AiSettingsDialog({
       }
     >
       <div className="max-h-[68vh] overflow-y-auto">
+        {httpsBlocked ? (
+          <div className="flex items-start gap-2 border-b border-red/35 bg-red/5 p-3">
+            <CircleAlert size={13} className="mt-0.5 shrink-0 text-red" />
+            <div className="min-w-0">
+              <p className="text-[9px] uppercase tracking-[0.08em] text-red">
+                HTTPS page · local Ollama blocked by the browser
+              </p>
+              <p className="mt-1 text-[9px] leading-5 text-muted">
+                This build is served over HTTPS, so the browser blocks plain
+                HTTP requests to <span className="text-fg">{OLLAMA_BASE_URL}</span>{' '}
+                as mixed content. Run the journal locally with{' '}
+                <code className="text-muted">npm run dev</code> at{' '}
+                <code className="text-muted">http://localhost:5173</code> to use
+                local AI. Everything else in the app still works here.
+              </p>
+            </div>
+          </div>
+        ) : null}
         <section className="border-b border-line p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -99,8 +125,10 @@ export function AiSettingsDialog({
                 reflection model
               </h3>
               <p className="mt-1 text-[9px] leading-5 text-dim">
-                Loaded on demand from your local Ollama install. Nothing is sent
-                to a cloud service.
+                Loaded on demand from your local Ollama install with{' '}
+                <code className="text-muted">think: false</code> so thinking
+                models return a final answer. Nothing is sent to a cloud
+                service.
               </p>
             </div>
             <span className="flex items-center gap-1.5 border border-line bg-canvas px-2 py-1 text-[8px] uppercase tracking-[0.05em] text-dim">
@@ -201,14 +229,26 @@ export function AiSettingsDialog({
                   : ' · not currently in VRAM'}
               </p>
             ) : models.length > 0 ? (
-              <p className="flex items-start gap-1.5 text-dim">
-                <CircleAlert size={11} className="mt-0.5 shrink-0 text-red" />
-                <span>
-                  {model} is not in the installed model list. Pull it with{' '}
-                  <code className="text-muted">ollama pull {model}</code> or pick
-                  an installed model.
-                </span>
-              </p>
+              <div className="min-w-0">
+                <p className="flex items-start gap-1.5 text-dim">
+                  <CircleAlert size={11} className="mt-0.5 shrink-0 text-red" />
+                  <span>
+                    {model} is not in the installed model list. Pull it with{' '}
+                    <code className="text-muted">ollama pull {model}</code> or
+                    pick an installed model.
+                    {fallback ? ' Requests automatically fall back to an installed model.' : ''}
+                  </span>
+                </p>
+                {fallback ? (
+                  <button
+                    type="button"
+                    onClick={() => onSettingsChange({ model: fallback })}
+                    className="mt-1.5 ml-[17px] h-6 border border-blue/40 bg-blue/5 px-2 text-[8px] uppercase tracking-[0.06em] text-blue hover:border-blue hover:bg-blue/10"
+                  >
+                    use installed {fallback}
+                  </button>
+                ) : null}
+              </div>
             ) : (
               <p className="flex items-start gap-1.5 text-dim">
                 <CircleAlert size={11} className="mt-0.5 shrink-0" />
@@ -268,10 +308,11 @@ export function AiSettingsDialog({
 
         <section className="border-b border-line p-4">
           <h3 className="text-[10px] uppercase tracking-[0.1em] text-fg">
-            context
+            context &amp; history
           </h3>
-          <label className="mt-3 flex cursor-pointer items-start gap-2.5">
+          <div className="mt-3 flex items-start gap-2.5">
             <input
+              id="ai-include-previous"
               type="checkbox"
               checked={settings.includePreviousDays}
               onChange={(event) =>
@@ -281,21 +322,53 @@ export function AiSettingsDialog({
               }
               className="mt-0.5 h-3 w-3 shrink-0"
             />
-            <span>
-              <span className="block text-[10px] text-muted">
-                include the previous 3 daily notes
-              </span>
-              <span className="mt-0.5 block text-[9px] leading-5 text-dim">
-                Lets the coach compare repeat behavior and streaks across days.
-                The notes are read from the vault locally and sent only to
-                Ollama.
-              </span>
-            </span>
-          </label>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <label
+                  htmlFor="ai-include-previous"
+                  className="cursor-pointer text-[10px] text-muted"
+                >
+                  include previous daily notes
+                </label>
+                <span className="flex items-center gap-1 text-[8px] uppercase tracking-[0.06em] text-dim">
+                  up to
+                  <input
+                    id="ai-history-days"
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={settings.historyDays}
+                    disabled={!settings.includePreviousDays}
+                    aria-label="Previous daily notes to include"
+                    onChange={(event) => {
+                      const parsed = Number(event.target.value)
+                      if (
+                        Number.isFinite(parsed) &&
+                        event.target.value !== ''
+                      ) {
+                        onSettingsChange({ historyDays: parsed })
+                      }
+                    }}
+                    className="terminal-input h-6 w-14 border border-line bg-canvas px-1.5 text-[10px] text-fg outline-none focus:border-blue disabled:opacity-40"
+                  />
+                  notes
+                </span>
+              </div>
+              <p className="mt-1 text-[9px] leading-5 text-dim">
+                Reads the most recent existing daily notes before the selected
+                day (default 14, maximum 30) so the coach can spot repeated
+                avoidance and long-running habit patterns. Notes are compacted
+                into a bounded context and read only from the local vault.
+              </p>
+            </div>
+          </div>
           <p className="mt-3 border-l border-line pl-2 text-[8px] leading-4 text-dim">
             Today&apos;s tasks, journal prose, streak check-ins and definitions
-            are always included. Existing AI reflections are excluded, so
-            regenerating does not reuse its own previous output.
+            are always included. Existing AI reflections are stripped from
+            history so regenerating never trains on old model output. Requests
+            use num_ctx={OLLAMA_NUM_CTX} with a bounded history budget, and
+            follow-up answers are sent to local Ollama via{' '}
+            <span className="text-muted">/api/chat</span> with keep_alive=0.
           </p>
         </section>
 
@@ -380,8 +453,8 @@ export function AiSettingsDialog({
           {reflecting ? (
             <p className="mt-2 flex items-center gap-1.5 text-[8px] text-blue">
               <LoaderCircle size={9} className="animate-spin" />
-              generation is running; unload is disabled until it finishes or is
-              cancelled.
+              a local AI request is running; unload is disabled until it
+              finishes or is cancelled.
             </p>
           ) : null}
 

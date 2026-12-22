@@ -9,6 +9,7 @@ interface PromptDialogProps {
   description?: string
   placeholder?: string
   initialValue?: string
+  error?: string | null
   confirmLabel?: string
   busyLabel?: string
   onClose: () => void
@@ -23,6 +24,7 @@ export function PromptDialog({
   description,
   placeholder,
   initialValue = '',
+  error,
   confirmLabel = 'create',
   busyLabel = 'working…',
   onClose,
@@ -106,6 +108,11 @@ export function PromptDialog({
         </div>
         {description ? (
           <p className="mt-2 text-[9px] leading-4 text-dim">{description}</p>
+        ) : null}
+        {error ? (
+          <p className="mt-2 border border-red/40 bg-red/5 px-2 py-1.5 text-[9px] leading-4 text-red">
+            {error}
+          </p>
         ) : null}
       </form>
     </Modal>

@@ -18,6 +18,8 @@ import type {
   VaultTreeNode,
 } from '@/types'
 import {
+  DAILY_TEMPLATE_PATH,
+  DEFAULT_DAILY_TEMPLATE,
   buildDailyMeta,
   createDailyNote,
   dailyDateFromPath,
@@ -41,14 +43,19 @@ import {
 import {
   createFolderAt,
   createNoteAt,
+  deleteEntry as deleteEntryAtPath,
   ensureVaultStructure,
   isFileSystemAccessSupported,
+  moveEntry as moveEntryToFolder,
   moveNote,
   pickVaultDirectory,
+  readDailyTemplate,
   readNote,
   readStreakConfig,
+  renameEntry as renameEntryAtPath,
   scanVault,
   verifyPermission,
+  writeDailyTemplate,
   writeNote,
   writeStreakConfig,
 } from '@/lib/vault/filesystem'
@@ -63,6 +70,7 @@ interface VaultContextValue {
   notes: VaultTreeNode[]
   dailyIndex: Record<string, DailyMeta>
   streaks: StreakDefinition[]
+  dailyTemplate: string
   activeNote: ActiveNote | null
   saveState: SaveState
   lastSavedAt: Date | null
@@ -77,6 +85,10 @@ interface VaultContextValue {
   saveNow: () => Promise<boolean>
   createNote: (folderPath: string, name: string) => Promise<string | null>
   createFolder: (folderPath: string, name: string) => Promise<string | null>
+  renameEntry: (path: string, newName: string) => Promise<string | null>
+  moveEntry: (path: string, targetFolder: string) => Promise<string | null>
+  deleteEntry: (path: string) => Promise<boolean>
+  saveDailyTemplate: (content: string) => Promise<boolean>
   archiveActiveNote: () => Promise<void>
   toggleTask: (line: number, checked: boolean) => void
   addTask: (text: string) => void
@@ -142,6 +154,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   const [notes, setNotes] = useState<VaultTreeNode[]>([])
   const [dailyIndex, setDailyIndex] = useState<Record<string, DailyMeta>>({})
   const [streaks, setStreaks] = useState<StreakDefinition[]>([])
+  const [dailyTemplate, setDailyTemplate] = useState(DEFAULT_DAILY_TEMPLATE)
   const [activeNote, setActiveNote] = useState<ActiveNote | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null)
@@ -227,10 +240,14 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     saveNowRef.current = saveNow
   }, [saveNow])
 
-  const flushBeforeSwitch = useCallback(async () => {
-    if (activeRef.current && activeRef.current.content !== activeRef.current.savedContent) {
-      await saveNowRef.current()
+  const flushBeforeSwitch = useCallback(async (): Promise<boolean> => {
+    if (
+      activeRef.current &&
+      activeRef.current.content !== activeRef.current.savedContent
+    ) {
+      return saveNowRef.current()
     }
+    return true
   }, [])
 
   const applyScan = useCallback(
@@ -253,6 +270,22 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const reloadVaultState = useCallback(
+    async (handle: FileSystemDirectoryHandle) => {
+      const config = await readStreakConfig(handle)
+      const definitions = parseStreakConfig(config)
+      const scan = await scanVault(handle)
+      const nextIndex = await buildDailyIndex(handle, scan.notes, definitions)
+      notesRef.current = scan.notes
+      streaksRef.current = definitions
+      applyScan(handle, scan.tree, scan.notes, nextIndex, definitions)
+      const template = await readDailyTemplate(handle)
+      setDailyTemplate(template)
+      return { scan, definitions, nextIndex, template }
+    },
+    [applyScan],
+  )
+
   const openDateInternal = useCallback(
     async (
       handle: FileSystemDirectoryHandle,
@@ -273,7 +306,8 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       let notesValue = currentNotes
 
       if (!meta) {
-        const content = createDailyNote(dateKey, definitions)
+        const template = await readDailyTemplate(handle)
+        const content = createDailyNote(dateKey, definitions, template)
         const path = await createNoteAt(
           handle,
           DAILY_FOLDER,
@@ -310,12 +344,14 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       try {
         const config = await readStreakConfig(handle)
         const definitions = parseStreakConfig(config)
+        const template = await readDailyTemplate(handle)
         const scan = await scanVault(handle)
         const nextIndex = await buildDailyIndex(
           handle,
           scan.notes,
           definitions,
         )
+        setDailyTemplate(template)
 
         if (scan.notes.length === 0) {
           applyScan(handle, scan.tree, scan.notes, nextIndex, definitions)
@@ -447,15 +483,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     await flushBeforeSwitch()
     setError(null)
     try {
-      const config = await readStreakConfig(handle)
-      const definitions = parseStreakConfig(config)
-      const scan = await scanVault(handle)
-      const nextIndex = await buildDailyIndex(
-        handle,
-        scan.notes,
-        definitions,
-      )
-      applyScan(handle, scan.tree, scan.notes, nextIndex, definitions)
+      await reloadVaultState(handle)
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -463,7 +491,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
           : 'Unable to refresh the vault.',
       )
     }
-  }, [applyScan, flushBeforeSwitch])
+  }, [flushBeforeSwitch, reloadVaultState])
 
   const openNote = useCallback(
     async (path: string) => {
@@ -609,12 +637,160 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const replaceActivePath = useCallback(
+    (oldPath: string, newPath: string) => {
+      const current = activeRef.current
+      if (!current) return
+      let nextPath: string | null = null
+      if (current.path === oldPath) {
+        nextPath = newPath
+      } else if (current.path.startsWith(`${oldPath}/`)) {
+        nextPath = `${newPath}${current.path.slice(oldPath.length)}`
+      }
+      if (!nextPath || nextPath === current.path) return
+      const next = activeFromNote(nextPath, current.content)
+      next.savedContent = current.savedContent
+      updateActive(next)
+      if (next.date) updateDailyMetaForContent(next, next.content)
+    },
+    [updateActive, updateDailyMetaForContent],
+  )
+
+  const renameEntry = useCallback(
+    async (path: string, newName: string): Promise<string | null> => {
+      const handle = rootRef.current
+      if (!handle) return null
+      try {
+        if (!(await flushBeforeSwitch())) {
+          throw new Error(
+            'Unsaved changes could not be written. Rename cancelled.',
+          )
+        }
+        const nextPath = await renameEntryAtPath(handle, path, newName)
+        replaceActivePath(path, nextPath)
+        await reloadVaultState(handle)
+        setSaveState('saved')
+        setError(null)
+        return nextPath
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? `Unable to rename "${path}": ${cause.message}`
+            : `Unable to rename "${path}".`,
+        )
+        return null
+      }
+    },
+    [flushBeforeSwitch, reloadVaultState, replaceActivePath],
+  )
+
+  const moveEntry = useCallback(
+    async (path: string, targetFolder: string): Promise<string | null> => {
+      const handle = rootRef.current
+      if (!handle) return null
+      try {
+        if (!(await flushBeforeSwitch())) {
+          throw new Error(
+            'Unsaved changes could not be written. Move cancelled.',
+          )
+        }
+        const nextPath = await moveEntryToFolder(
+          handle,
+          path,
+          targetFolder,
+        )
+        replaceActivePath(path, nextPath)
+        await reloadVaultState(handle)
+        setSaveState('saved')
+        setError(null)
+        return nextPath
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? `Unable to move "${path}": ${cause.message}`
+            : `Unable to move "${path}".`,
+        )
+        return null
+      }
+    },
+    [flushBeforeSwitch, reloadVaultState, replaceActivePath],
+  )
+
+  const deleteEntry = useCallback(
+    async (path: string): Promise<boolean> => {
+      const handle = rootRef.current
+      if (!handle) return false
+      try {
+        if (!(await flushBeforeSwitch())) {
+          throw new Error(
+            'Unsaved changes could not be written. Delete cancelled.',
+          )
+        }
+        await deleteEntryAtPath(handle, path)
+        const current = activeRef.current
+        if (
+          current &&
+          (current.path === path || current.path.startsWith(`${path}/`))
+        ) {
+          updateActive(null)
+        }
+        await reloadVaultState(handle)
+        setSaveState('saved')
+        setError(null)
+        return true
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? `Unable to delete "${path}": ${cause.message}`
+            : `Unable to delete "${path}".`,
+        )
+        return false
+      }
+    },
+    [flushBeforeSwitch, reloadVaultState, updateActive],
+  )
+
+  const saveDailyTemplate = useCallback(
+    async (content: string): Promise<boolean> => {
+      const handle = rootRef.current
+      if (!handle) return false
+      try {
+        await writeDailyTemplate(handle, content)
+        setDailyTemplate(content)
+        const current = activeRef.current
+        if (current && current.path === DAILY_TEMPLATE_PATH) {
+          updateActive({
+            ...current,
+            content,
+            savedContent: content,
+          })
+        }
+        const scan = await scanVault(handle)
+        notesRef.current = scan.notes
+        setTree(scan.tree)
+        setNotes(scan.notes)
+        setError(null)
+        return true
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? `Unable to save daily template: ${cause.message}`
+            : 'Unable to save daily template.',
+        )
+        return false
+      }
+    },
+    [updateActive],
+  )
+
   const archiveActiveNote = useCallback(async () => {
     const handle = rootRef.current
     const note = activeRef.current
     if (!handle || !note) return
     try {
-      await flushBeforeSwitch()
+      if (!(await flushBeforeSwitch())) {
+        throw new Error('Unsaved changes could not be written. Archive cancelled.')
+      }
       await moveNote(handle, note.path, 'archive')
       const config = await readStreakConfig(handle)
       const definitions = parseStreakConfig(config)
@@ -865,6 +1041,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       notes,
       dailyIndex,
       streaks,
+      dailyTemplate,
       activeNote,
       saveState,
       lastSavedAt,
@@ -879,6 +1056,10 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       saveNow,
       createNote,
       createFolder,
+      renameEntry,
+      moveEntry,
+      deleteEntry,
+      saveDailyTemplate,
       archiveActiveNote,
       toggleTask,
       addTask,
@@ -897,6 +1078,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       notes,
       dailyIndex,
       streaks,
+      dailyTemplate,
       activeNote,
       saveState,
       lastSavedAt,
@@ -911,6 +1093,10 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       saveNow,
       createNote,
       createFolder,
+      renameEntry,
+      moveEntry,
+      deleteEntry,
+      saveDailyTemplate,
       archiveActiveNote,
       toggleTask,
       addTask,

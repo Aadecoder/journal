@@ -1,4 +1,4 @@
-import type { StreakDefinition } from '@/types'
+import type { DailyMeta, StreakDefinition } from '@/types'
 import { formatLongDate } from '@/lib/date'
 import { wordCount } from '@/lib/utils'
 import { splitFrontmatter } from './frontmatter'
@@ -8,8 +8,11 @@ import { parseTasks } from './tasks'
 const AI_REFLECTION_TITLE = 'ai reflection'
 const HEADING_PATTERN = /^(#{1,6})\s+(.+?)\s*#*\s*$/
 const FENCE_PATTERN = /^\s*(```|~~~)/
-const TODAY_CHAR_LIMIT = 12000
-const PREVIOUS_CHAR_LIMIT = 5000
+const TODAY_CHAR_LIMIT = 9000
+const PREVIOUS_TOTAL_CHAR_LIMIT = 24000
+const PREVIOUS_NOTE_MAX_CHAR_LIMIT = 2000
+const PREVIOUS_NOTE_MIN_CHAR_LIMIT = 450
+const FOLLOW_UP_EVIDENCE_LIMIT = 8000
 
 export interface ReflectionNoteSource {
   date: string
@@ -187,16 +190,68 @@ export function buildReflectionContext({
   ]
 
   if (orderedPrevious.length > 0) {
-    lines.push('', '## Previous days', '')
+    const perNoteLimit = Math.max(
+      PREVIOUS_NOTE_MIN_CHAR_LIMIT,
+      Math.min(
+        PREVIOUS_NOTE_MAX_CHAR_LIMIT,
+        Math.floor(
+          PREVIOUS_TOTAL_CHAR_LIMIT / orderedPrevious.length,
+        ),
+      ),
+    )
+    lines.push(
+      '',
+      '## Previous days',
+      '',
+      `_The ${orderedPrevious.length} most recent existing entries before today, compacted to fit the local context window._`,
+      '',
+    )
     for (const source of orderedPrevious) {
       lines.push(
-        renderNote(source, PREVIOUS_CHAR_LIMIT, streaks),
+        renderNote(source, perNoteLimit, streaks),
         '',
       )
     }
   }
 
   return lines.join('\n').trim()
+}
+
+/**
+ * Compact evidence of the current note for follow-up chat, with existing AI
+ * reflections removed so the coach does not quote itself as user evidence.
+ */
+export function buildFollowUpNoteEvidence(markdown: string): string {
+  return clipContent(noteBody(markdown), FOLLOW_UP_EVIDENCE_LIMIT)
+}
+
+export function formatFollowUpTranscript(
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>,
+): string {
+  return messages
+    .filter((message) => message.content.trim())
+    .map(
+      (message) =>
+        `${message.role === 'user' ? 'User' : 'Coach'}: ${message.content.trim()}`,
+    )
+    .join('\n\n')
+}
+
+export function buildDailyHistoryBrief(
+  dailyIndex: Record<string, DailyMeta>,
+  beforeDate: string | null,
+  limit: number,
+): string {
+  const cutoff = beforeDate ?? '9999-12-31'
+  return Object.entries(dailyIndex)
+    .filter(([date]) => date < cutoff)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-Math.max(0, limit))
+    .map(
+      ([date, meta]) =>
+        `- ${date}: ${meta.words} words, tasks ${meta.tasksDone}/${meta.tasksTotal}, streaks checked ${meta.completedStreaks.length}`,
+    )
+    .join('\n')
 }
 
 function normalizeHeadings(text: string): string {

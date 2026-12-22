@@ -77,6 +77,13 @@ export interface StreakStats {
 export interface AiSettings {
   model: string
   includePreviousDays: boolean
+  historyDays: number
+}
+
+export interface AiChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
 }
 
 export type AiReflectionPhase =
@@ -94,4 +101,8 @@ export interface AiReflectionSession {
   notePath: string
   noteDate: string | null
   written: boolean
+  messages: AiChatMessage[]
+  chatStreaming: boolean
+  chatError: string | null
+  revising: boolean
 }

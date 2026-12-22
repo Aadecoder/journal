@@ -10,21 +10,26 @@ API.
 ## Features
 
 - **Local-first** — reads and writes directly to a folder you choose
-- **Daily notes** — YAML frontmatter, tasks, journal prose, and streak check-ins
+- **Daily notes** — YAML frontmatter, tasks, journal prose, streak check-ins,
+  and a user-editable template for new entries
 - **Calendar** — browse entries, inspect tasks and word counts, open any day
 - **Markdown tasks** — toggle, add, and delete tasks without leaving the file
 - **Custom streaks** — define repeatable practices, check in daily, review
   GitHub-style heatmaps
-- **Local AI reflection** — a candid coach reviews today’s entry through Ollama
-  on your machine, writes under `## AI Reflection`, and never calls a cloud API
+- **Local AI reflection** — a candid coach reviews today’s entry and recent
+  history through Ollama on your machine, writes under `## AI Reflection`, asks
+  follow-up questions you can answer in a local chat thread, and never calls a
+  cloud API
+- **Vault explorer** — create, rename, move, and recursively delete Markdown
+  files and folders directly from the tree or keyboard
 - **Vim editor** — full motions on desktop, a blue block cursor in normal mode,
   and a red block cursor in insert mode
 - **Keyboard-first shell** — pane switching, fuzzy finder, command palette,
   calendar navigation, and task controls
 - **Responsive** — three panes on desktop, a bottom task panel on tablet, a
   drawer and touch controls on mobile
-- **Portable vault** — `daily/`, `projects/`, `archive/`, and a single streak
-  configuration file
+- **Portable vault** — `daily/`, `projects/`, `archive/`, and small config files
+  under `_journal/`
 
 ## Requirements
 
@@ -55,7 +60,8 @@ your-vault/
 ├── projects/
 ├── archive/
 └── _journal/
-    └── streaks.md
+    ├── streaks.md
+    └── daily-template.md
 ```
 
 The directory handle is remembered in IndexedDB, but browsers require a fresh
@@ -75,14 +81,22 @@ anywhere.
    ollama serve
    ```
 
-2. Pull the default model, or choose any model you already have:
+2. Pull a model, or choose any model you already have:
 
    ```bash
+   ollama pull qwen3.5:4b    # lighter fit for 8 GB VRAM
+   # or
    ollama pull qwen3.5:9b
    ```
 
    The settings dialog lists every model from `GET /api/tags`. Suggested picks
-   include `llama3.1:8b`, `deepseek-r1:8b`, and the default `qwen3.5:9b`.
+   include `qwen3.5:4b`, `llama3.1:8b`, `deepseek-r1:8b`, and the configured
+   default `qwen3.5:9b`. If the configured model is not installed, the app
+   automatically falls back to an installed model from the same family, then
+   another suggested model, then the smallest installed model. Thinking-capable
+   models receive `think: false` so they return a final answer instead of
+   spending the token budget on hidden reasoning; older Ollama builds that
+   reject the field fall back to the same request without it.
 
 3. Allow the journal’s origin to reach Ollama, then restart the service with
    that environment variable. For the Vite dev server:
@@ -99,30 +113,46 @@ anywhere.
 4. Open a daily note and press **AI Reflect**, or run
    **AI: Analyze Today's Entry** from the command palette.
 
-Every `/api/generate` and `/api/chat` request sends `keep_alive: 0`, so the model
-is released from VRAM as soon as the reflection finishes. The toolbar pill polls
-`GET /api/ps` and shows resident models or `vram 0`. Run
-**AI: Unload Model from VRAM** to explicitly send
+Every `/api/generate` and `/api/chat` request sends `"keep_alive": 0` and
+`"think": false`, so the model is released from VRAM as soon as the response
+finishes. The toolbar pill polls `GET /api/ps` and shows resident models or
+`vram 0`. Run **AI: Unload Model from VRAM** to explicitly send
 `{ "model": "<active_model>", "keep_alive": 0 }` and clear any model that is
-still resident. On an 8 GB GPU, prefer a quantized 8–9B model; idle VRAM stays
-free for games instead of holding the coach in memory.
+still resident. Requests use `num_ctx: 12288` and a bounded output budget. On an
+8 GB GPU shared with games, a quantized 4B model such as `qwen3.5:4b` is the
+safer default; idle VRAM stays free instead of holding the coach in memory.
 
 The reflection includes today’s tasks, journal prose, and streak check-ins, plus
-the streak definitions from `_journal/streaks.md`. It can optionally include the
-previous three existing daily notes; configure that and the model from the pill
-or the **AI: Configure Local Model** command. Existing AI reflections are
-excluded from the prompt.
-Generated Markdown is appended under `## AI Reflection` (or replaces that
-section when regenerated), and the normal autosave writes it to the `.md` file.
-Tasks and prose outside the section are preserved.
+the streak definitions from `_journal/streaks.md`. By default it also reads up
+to the 14 most recent existing daily notes before the selected day (configurable
+from 1 to 30, or disabled) so the coach can spot repeated avoidance, excuses,
+and patterns across days. The history is compacted into a bounded context and
+existing AI reflections are stripped from both today and history so the model
+never trains on its own old output. Configure history depth and the model from
+the status pill or the **AI: Configure Local Model** command.
+
+The saved reflection is appended under `## AI Reflection` (or replaces that
+section when regenerated) with four headings: `### Mistakes & Avoidance`,
+`### Thinking & Habit Blindspots`, `### Actionable Adjustments`, and
+`### Follow-up Questions`. The normal autosave writes it to the `.md` file, and
+tasks and prose outside the section are preserved.
+
+After the reflection is written, answer the follow-up questions or ask for a
+sharper plan in the dialog’s follow-up thread. Each message goes straight to
+local Ollama via `POST /api/chat` with the current note, reflection, and a
+compact daily summary, still with `keep_alive: 0`. When the answers change the
+picture, press **update saved reflection** to rewrite the saved
+`## AI Reflection` section incorporating the conversation.
 
 ### Running the app with local AI
 
 Ollama serves plain HTTP on localhost. If the journal itself is served from an
-HTTPS deployment, browsers may block the local request as mixed content or
-private-network access. For AI reflections, run the app locally (`npm run dev`
-or `npm run preview` at `http://localhost`). The rest of the app still works
-from a deployed HTTPS build, but local Ollama calls may not.
+HTTPS deployment, browsers block requests to plain-HTTP localhost as mixed
+content or private-network access. The AI settings dialog detects HTTPS and
+shows the same warning. For AI reflections and follow-ups, run the app locally
+(`npm run dev` or `npm run preview` at `http://localhost`). The rest of the app
+still works from a deployed HTTPS build; notes stay local to the directory you
+pick.
 
 ### Production build
 
@@ -168,7 +198,16 @@ and disabled on touch or coarse-pointer devices.
 | `Enter` | Open or toggle |
 | `g g` / `G` | First / last item |
 | `n` / `N` | New note / folder in the selected folder |
+| `R` | Rename the selected file or folder |
+| `m` | Move the selected file or folder |
+| `d d` | Delete the selected file or folder |
 | `r` | Refresh the tree |
+
+The explorer also exposes the same actions from each row’s `…` menu and right
+click. Renaming or moving a folder keeps its contents, updates the active note
+path if it lived inside, and reports a conflict instead of overwriting an
+existing entry. Deleting a folder removes everything inside it permanently from
+the vault folder.
 
 ### Editor
 
@@ -267,6 +306,21 @@ streaks:
 The app edits this frontmatter from the Streaks view. Existing checkboxes are
 never deleted when a streak definition is removed.
 
+### Daily note template
+
+New daily notes are rendered from `_journal/daily-template.md`, which is created
+automatically for new vaults. Edit it with the template button in the explorer
+header or **Edit daily-note template** in the command palette, which includes a
+live preview. Existing daily notes are never rewritten when the template
+changes; a blank template falls back to the built-in default.
+
+Supported placeholders:
+
+- `{{date}}` — date key such as `2026-12-22`
+- `{{date:EEEE d MMMM}}` — any [date-fns](https://date-fns.org) format string
+- `{{heading}}` or `{{title}}` — long heading such as `Tuesday, 22 December 2026`
+- `{{streaks}}` — unchecked checklist generated from `_journal/streaks.md`
+
 ## Git
 
 The vault is a normal folder, so versioning is optional and straightforward:
@@ -281,7 +335,25 @@ git commit -m "Start my journal"
 Commit as often or as little as you like. Because notes are plain Markdown,
 diffs stay readable and history is portable.
 
-## Deploy to Vercel
+## Deploy
+
+### GitHub Pages
+
+This repository includes `.github/workflows/deploy.yml`, which runs the unit
+tests, lint, and production build on every push to `master` and deploys `dist/`
+to GitHub Pages. The workflow sets `VITE_BASE_PATH=/journal/` because the site
+is served from `https://<user>.github.io/journal/`. Enable Pages with GitHub
+Actions as the source; the deployed URL is
+`https://aadecoder.github.io/journal/`.
+
+Vite’s `base` defaults to `/`; set `VITE_BASE_PATH` when building for a
+subpath:
+
+```bash
+VITE_BASE_PATH=/journal/ npm run build
+```
+
+### Vercel
 
 1. Push this repository to GitHub, GitLab, or Bitbucket.
 2. Import it into Vercel.
@@ -292,9 +364,9 @@ diffs stay readable and history is portable.
 
 No app-level environment variables, server functions, or database are needed.
 Notes are written only to the directory chosen in your browser. Local AI
-reflections still need Ollama on the machine viewing the app; an HTTPS
-deployment may be blocked from calling plain HTTP localhost, so use the local
-dev or preview server for AI.
+reflections and follow-ups still need Ollama on the machine viewing the app; an
+HTTPS deployment will usually be blocked from calling plain HTTP localhost, so
+use the local dev or preview server for AI.
 
 ## Scripts
 
@@ -303,6 +375,7 @@ dev or preview server for AI.
 | `npm run dev` | Start the Vite dev server |
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build |
+| `npm test` | Run unit tests for AI requests, history context, templates, and naming |
 | `npm run lint` | Run Oxlint |
 | `npm run typecheck` | Run the TypeScript build check |
 

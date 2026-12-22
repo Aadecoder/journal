@@ -4,9 +4,14 @@ import {
   FilePlus2,
   FileText,
   Folder,
+  FolderInput,
   FolderOpen,
   FolderPlus,
+  LayoutTemplate,
+  MoreHorizontal,
+  Pencil,
   RefreshCw,
+  Trash2,
   X,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -33,8 +38,13 @@ interface SidebarProps {
   onOpenNote: (path: string) => void
   onNewNote: (folderPath: string) => void
   onNewFolder: (parentPath: string) => void
+  onRenameEntry: (node: VaultTreeNode) => void
+  onMoveEntry: (node: VaultTreeNode) => void
+  onDeleteEntry: (node: VaultTreeNode) => void
+  onEditTemplate: () => void
   onRefresh: () => void
   onActivate: () => void
+  focusRequest?: { path: string; token: number } | null
 }
 
 interface FlatRow {
@@ -92,14 +102,20 @@ export function VaultSidebar({
   onOpenNote,
   onNewNote,
   onNewFolder,
+  onRenameEntry,
+  onMoveEntry,
+  onDeleteEntry,
+  onEditTemplate,
   onRefresh,
   onActivate,
+  focusRequest,
 }: SidebarProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [selectedPath, setSelectedPath] = useState<string | null>(activePath)
+  const [menuPath, setMenuPath] = useState<string | null>(null)
   const initializedFor = useRef('')
   const containerRef = useRef<HTMLElement>(null)
-  const rowRefs = useRef(new Map<string, HTMLButtonElement>())
+  const rowRefs = useRef(new Map<string, HTMLElement>())
   const rows = useMemo(
     () => flattenTree(tree, expanded),
     [expanded, tree],
@@ -152,6 +168,59 @@ export function VaultSidebar({
     const row = rowRefs.current.get(selectedPath)
     row?.scrollIntoView({ block: 'nearest' })
   }, [selectedPath, rows])
+
+  useEffect(() => {
+    if (!focusRequest) return
+    const target = focusRequest.path
+    if (!findNode(tree, target)) return
+    setSelectedPath(target)
+    const parts = target.split('/').slice(0, -1)
+    if (parts.length > 0) {
+      setExpanded((current) => {
+        const next = new Set(current)
+        for (let index = 1; index <= parts.length; index += 1) {
+          next.add(parts.slice(0, index).join('/'))
+        }
+        return next
+      })
+    }
+    rowRefs.current.get(target)?.scrollIntoView({ block: 'nearest' })
+    // focusRequest carries a token so the same path can be re-selected.
+  }, [focusRequest, tree])
+
+  useEffect(() => {
+    if (!selectedPath) return
+    if (findNode(tree, selectedPath)) return
+    const fallback =
+      activePath && findNode(tree, activePath)
+        ? activePath
+        : (rowsRef.current[0]?.node.path ?? null)
+    setSelectedPath(fallback)
+    setMenuPath(null)
+  }, [activePath, selectedPath, tree])
+
+  useEffect(() => {
+    if (!menuPath) return
+    const handlePointer = (event: PointerEvent) => {
+      const target = event.target
+      if (
+        target instanceof Element &&
+        target.closest('[data-explorer-menu-root]')
+      ) {
+        return
+      }
+      setMenuPath(null)
+    }
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuPath(null)
+    }
+    document.addEventListener('pointerdown', handlePointer)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointer)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [menuPath])
 
   const moveSelection = (delta: number) => {
     const currentRows = rowsRef.current
@@ -234,6 +303,12 @@ export function VaultSidebar({
     return parentPath(path)
   }
 
+  const selectedNode = () => {
+    const path = selectedPathRef.current
+    if (!path) return null
+    return findNode(tree, path)
+  }
+
   useGlobalKeymap({
     enabled:
       keyboardEnabled && vimEnabled && activePane === 'sidebar',
@@ -261,6 +336,27 @@ export function VaultSidebar({
       },
       { keys: ['n'], run: () => onNewNote(selectionFolder()) },
       { keys: ['N'], run: () => onNewFolder(selectionFolder()) },
+      {
+        keys: ['R'],
+        run: () => {
+          const node = selectedNode()
+          if (node) onRenameEntry(node)
+        },
+      },
+      {
+        keys: ['m'],
+        run: () => {
+          const node = selectedNode()
+          if (node) onMoveEntry(node)
+        },
+      },
+      {
+        keys: ['d', 'd'],
+        run: () => {
+          const node = selectedNode()
+          if (node) onDeleteEntry(node)
+        },
+      },
       { keys: ['r'], run: onRefresh },
     ],
   })
@@ -268,6 +364,7 @@ export function VaultSidebar({
   const handleRowClick = (node: VaultTreeNode) => {
     onActivate()
     setSelectedPath(node.path)
+    setMenuPath(null)
     containerRef.current?.focus({ preventScroll: true })
     if (node.kind === 'folder') toggleFolder(node.path)
     else onOpenNote(node.path)
@@ -320,6 +417,13 @@ export function VaultSidebar({
               <FolderPlus size={13} />
             </IconButton>
             <IconButton
+              label="Edit daily note template"
+              onClick={onEditTemplate}
+              className="h-6 w-6"
+            >
+              <LayoutTemplate size={13} />
+            </IconButton>
+            <IconButton
               label="Refresh vault"
               onClick={onRefresh}
               className="h-6 w-6"
@@ -366,74 +470,151 @@ export function VaultSidebar({
               const isActive = activePath === node.path
               const date = dailyDateFromPath(node.path)
               const isToday = date === todayKey()
+              const menuOpen = menuPath === node.path
               return (
-                <button
-                  key={node.path}
-                  ref={(element) => {
-                    if (element) rowRefs.current.set(node.path, element)
-                    else rowRefs.current.delete(node.path)
-                  }}
-                  type="button"
-                  tabIndex={-1}
-                  role="treeitem"
-                  aria-expanded={isFolder ? isExpanded : undefined}
-                  aria-selected={isActive}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => handleRowClick(node)}
-                  className={cn(
-                    'group relative flex h-[25px] w-full items-center gap-1.5 pr-2 text-left text-[11px] transition-colors',
-                    isSelected
-                      ? 'bg-blue/10 text-fg'
-                      : 'text-muted hover:bg-raised/70 hover:text-fg',
-                    isActive && 'text-fg',
-                  )}
-                  style={{ paddingLeft: 10 + depth * 13 }}
-                >
-                  {isSelected ? (
-                    <span className="absolute inset-y-0 left-0 w-px bg-blue" />
-                  ) : null}
-                  {isFolder ? (
-                    <>
-                      <span className="flex w-3 shrink-0 items-center justify-center text-dim">
+                <div key={node.path} className="relative">
+                  <div
+                    ref={(element) => {
+                      if (element) rowRefs.current.set(node.path, element)
+                      else rowRefs.current.delete(node.path)
+                    }}
+                    role="treeitem"
+                    tabIndex={-1}
+                    aria-expanded={isFolder ? isExpanded : undefined}
+                    aria-selected={isActive}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => handleRowClick(node)}
+                    onContextMenu={(event) => {
+                      event.preventDefault()
+                      onActivate()
+                      setSelectedPath(node.path)
+                      setMenuPath(node.path)
+                    }}
+                    className={cn(
+                      'group relative flex h-[25px] w-full cursor-pointer items-center gap-1.5 pr-1.5 text-left text-[11px] transition-colors',
+                      isSelected
+                        ? 'bg-blue/10 text-fg'
+                        : 'text-muted hover:bg-raised/70 hover:text-fg',
+                      isActive && 'text-fg',
+                    )}
+                    style={{ paddingLeft: 10 + depth * 13 }}
+                  >
+                    {isSelected ? (
+                      <span className="absolute inset-y-0 left-0 w-px bg-blue" />
+                    ) : null}
+                    {isFolder ? (
+                      <>
+                        <span className="flex w-3 shrink-0 items-center justify-center text-dim">
+                          {isExpanded ? (
+                            <ChevronDown size={11} />
+                          ) : (
+                            <ChevronRight size={11} />
+                          )}
+                        </span>
                         {isExpanded ? (
-                          <ChevronDown size={11} />
+                          <FolderOpen
+                            size={12}
+                            className={isActive ? 'text-blue' : 'text-muted'}
+                          />
                         ) : (
-                          <ChevronRight size={11} />
+                          <Folder
+                            size={12}
+                            className={isActive ? 'text-blue' : 'text-muted'}
+                          />
                         )}
+                      </>
+                    ) : (
+                      <>
+                        <span className="w-3 shrink-0" />
+                        <FileText
+                          size={11}
+                          className={cn(
+                            'shrink-0',
+                            isActive ? 'text-blue' : 'text-dim',
+                          )}
+                        />
+                      </>
+                    )}
+                    <span className="marquee-label flex-1">{node.name}</span>
+                    {isToday ? (
+                      <span className="shrink-0 border border-blue/30 bg-blue/10 px-1 text-[8px] uppercase tracking-[0.08em] text-blue">
+                        today
                       </span>
-                      {isExpanded ? (
-                        <FolderOpen
-                          size={12}
-                          className={isActive ? 'text-blue' : 'text-muted'}
-                        />
-                      ) : (
-                        <Folder
-                          size={12}
-                          className={isActive ? 'text-blue' : 'text-muted'}
-                        />
+                    ) : null}
+                    <button
+                      type="button"
+                      data-explorer-menu-root
+                      aria-label={`Actions for ${node.path}`}
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      onMouseDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onActivate()
+                        setSelectedPath(node.path)
+                        setMenuPath((current) =>
+                          current === node.path ? null : node.path,
+                        )
+                      }}
+                      className={cn(
+                        'flex h-5 w-5 shrink-0 items-center justify-center border border-transparent text-dim hover:border-line-strong hover:bg-raised hover:text-fg focus-visible:opacity-100',
+                        menuOpen
+                          ? 'opacity-100'
+                          : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100',
                       )}
-                    </>
-                  ) : (
-                    <>
-                      <span className="w-3 shrink-0" />
-                      <FileText
-                        size={11}
-                        className={cn(
-                          'shrink-0',
-                          isActive ? 'text-blue' : 'text-dim',
-                        )}
-                      />
-                    </>
-                  )}
-                  <span className="marquee-label flex-1">
-                    {node.name}
-                  </span>
-                  {isToday ? (
-                    <span className="shrink-0 border border-blue/30 bg-blue/10 px-1 text-[8px] uppercase tracking-[0.08em] text-blue">
-                      today
-                    </span>
+                    >
+                      <MoreHorizontal size={12} />
+                    </button>
+                  </div>
+                  {menuOpen ? (
+                    <div
+                      data-explorer-menu-root
+                      role="menu"
+                      aria-label={`Actions for ${node.name}`}
+                      className="absolute right-1 top-[23px] z-30 w-36 border border-line-strong bg-panel py-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenuPath(null)
+                          onRenameEntry(node)
+                        }}
+                        className="flex h-7 w-full items-center gap-2 px-2 text-left text-[10px] text-muted hover:bg-raised hover:text-fg"
+                      >
+                        <Pencil size={11} />
+                        rename
+                        <span className="ml-auto text-[8px] text-dim">R</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenuPath(null)
+                          onMoveEntry(node)
+                        }}
+                        className="flex h-7 w-full items-center gap-2 px-2 text-left text-[10px] text-muted hover:bg-raised hover:text-fg"
+                      >
+                        <FolderInput size={11} />
+                        move…
+                        <span className="ml-auto text-[8px] text-dim">m</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenuPath(null)
+                          onDeleteEntry(node)
+                        }}
+                        className="flex h-7 w-full items-center gap-2 px-2 text-left text-[10px] text-red hover:bg-red/10"
+                      >
+                        <Trash2 size={11} />
+                        delete…
+                        <span className="ml-auto text-[8px] text-dim">dd</span>
+                      </button>
+                    </div>
                   ) : null}
-                </button>
+                </div>
               )
             })
           )}
@@ -451,6 +632,16 @@ export function VaultSidebar({
               </span>
               <span className="flex items-center gap-1">
                 <Keycap>n</Keycap> new
+              </span>
+              <span className="flex items-center gap-1">
+                <Keycap>R</Keycap> rename
+              </span>
+              <span className="flex items-center gap-1">
+                <Keycap>m</Keycap> move
+              </span>
+              <span className="flex items-center gap-1">
+                <Keycap>d</Keycap>
+                <Keycap>d</Keycap> delete
               </span>
             </div>
           ) : (

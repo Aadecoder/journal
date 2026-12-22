@@ -2,9 +2,11 @@ export const OLLAMA_BASE_URL = 'http://localhost:11434'
 export const OLLAMA_KEEP_ALIVE = 0
 export const DEFAULT_OLLAMA_MODEL = 'qwen3.5:9b'
 export const SUGGESTED_OLLAMA_MODELS = [
+  'qwen3.5:4b',
   'llama3.1:8b',
   'deepseek-r1:8b',
 ] as const
+export const OLLAMA_NUM_CTX = 12288
 
 export interface OllamaModel {
   name: string
@@ -28,8 +30,10 @@ export interface OllamaRuntime {
 
 export type OllamaErrorKind =
   | 'connection'
+  | 'mixed-content'
   | 'http'
   | 'model-missing'
+  | 'no-models'
   | 'empty'
 
 export class OllamaError extends Error {
@@ -42,10 +46,17 @@ export class OllamaError extends Error {
   }
 }
 
-interface OllamaGenerateChunk {
+interface OllamaStreamChunk {
   response?: string
+  message?: { content?: string }
   error?: string
   done?: boolean
+  thinking?: string
+}
+
+export interface OllamaChatMessage {
+  role: 'system' | 'user' | 'assistant'
+  content: string
 }
 
 export interface StreamReflectionOptions {
@@ -56,12 +67,40 @@ export interface StreamReflectionOptions {
   onToken: (token: string) => void
 }
 
+export interface StreamChatOptions {
+  model: string
+  messages: OllamaChatMessage[]
+  signal?: AbortSignal
+  onToken: (token: string) => void
+  numPredict?: number
+  temperature?: number
+}
+
 function browserOrigin(): string {
   if (typeof window === 'undefined') return 'http://localhost:5173'
   return window.location.origin
 }
 
+export function isHttpsPage(): boolean {
+  return typeof window !== 'undefined' && window.location.protocol === 'https:'
+}
+
+export function ollamaHttpsBlockedHelp(): string {
+  return [
+    `Local AI cannot be reached from this HTTPS page (${browserOrigin()}).`,
+    '',
+    `Ollama listens on plain HTTP at ${OLLAMA_BASE_URL}. Browsers block requests from HTTPS pages to plain-HTTP localhost as mixed content or private-network traffic.`,
+    '',
+    'To use the local AI coach, run term:journal locally:',
+    '   npm run dev',
+    '   open http://localhost:5173',
+    '',
+    'The rest of the journal still works in this deployed build; notes stay on this machine.',
+  ].join('\n')
+}
+
 export function ollamaConnectionHelp(): string {
+  if (isHttpsPage()) return ollamaHttpsBlockedHelp()
   const origin = browserOrigin()
   return [
     `Could not reach Ollama at ${OLLAMA_BASE_URL}.`,
@@ -72,23 +111,23 @@ export function ollamaConnectionHelp(): string {
     '2. If it is already running, allow this app in OLLAMA_ORIGINS and restart it:',
     `   OLLAMA_ORIGINS=${origin} ollama serve`,
     '',
-    'If this page is served over HTTPS, the browser may block plain HTTP localhost requests. Run term:journal locally from http://localhost for local AI.',
+    `If this page is served over HTTPS (${origin}), the browser may also block plain HTTP localhost requests. Run term:journal locally from http://localhost for local AI.`,
   ].join('\n')
 }
 
 function connectionError(): OllamaError {
-  return new OllamaError(ollamaConnectionHelp(), 'connection')
+  return isHttpsPage()
+    ? new OllamaError(ollamaHttpsBlockedHelp(), 'mixed-content')
+    : new OllamaError(ollamaConnectionHelp(), 'connection')
 }
 
 function isAbortError(cause: unknown): boolean {
-  return (
-    cause instanceof DOMException
-      ? cause.name === 'AbortError'
-      : typeof cause === 'object' &&
+  return cause instanceof DOMException
+    ? cause.name === 'AbortError'
+    : typeof cause === 'object' &&
         cause !== null &&
         'name' in cause &&
         cause.name === 'AbortError'
-  )
 }
 
 async function fetchOllama(
@@ -106,26 +145,22 @@ async function fetchOllama(
   }
 }
 
-async function responseError(
-  response: Response,
+function errorFromRaw(
+  status: number,
+  raw: string,
   model?: string,
-): Promise<OllamaError> {
+): OllamaError {
   let detail = ''
   try {
-    const raw = await response.text()
-    try {
-      const body = JSON.parse(raw) as { error?: unknown }
-      detail = typeof body.error === 'string' ? body.error.trim() : ''
-    } catch {
-      detail = raw.trim()
-    }
+    const body = JSON.parse(raw) as { error?: unknown }
+    detail = typeof body.error === 'string' ? body.error.trim() : ''
   } catch {
-    detail = ''
+    detail = raw.trim()
   }
 
   if (
-    response.status === 404 &&
-    /not found|not installed|try pulling/i.test(detail)
+    /not found|not installed|try pulling/i.test(detail) &&
+    (status === 404 || /model/i.test(detail))
   ) {
     const target = model ? `"${model}"` : 'That model'
     return new OllamaError(
@@ -135,9 +170,81 @@ async function responseError(
   }
 
   return new OllamaError(
-    `Ollama returned HTTP ${response.status}${detail ? `: ${detail}` : '.'}`,
+    `Ollama returned HTTP ${status}${detail ? `: ${detail}` : '.'}`,
     'http',
   )
+}
+
+async function responseError(
+  response: Response,
+  model?: string,
+): Promise<OllamaError> {
+  let raw = ''
+  try {
+    raw = await response.text()
+  } catch {
+    raw = ''
+  }
+  return errorFromRaw(response.status, raw, model)
+}
+
+const BASE_OPTIONS = {
+  temperature: 0.35,
+  top_p: 0.9,
+  num_ctx: OLLAMA_NUM_CTX,
+}
+
+/**
+ * Sends a POST to Ollama. Every inference request includes `think: false` so
+ * thinking-capable models such as qwen3.5 return a final answer instead of
+ * exhausting the token budget inside a hidden reasoning trace, plus
+ * `keep_alive: 0` so VRAM is released immediately.
+ *
+ * Older Ollama builds or models that reject the `think` field fall back to the
+ * same payload without it.
+ */
+async function postOllama(
+  path: string,
+  payload: Record<string, unknown>,
+  signal: AbortSignal | undefined,
+  model?: string,
+): Promise<Response> {
+  const send = (body: Record<string, unknown>) =>
+    fetchOllama(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    })
+
+  let response = await send(payload)
+  if (response.ok) return response
+
+  let raw = ''
+  try {
+    raw = await response.text()
+  } catch {
+    raw = ''
+  }
+
+  if (
+    Object.prototype.hasOwnProperty.call(payload, 'think') &&
+    response.status === 400 &&
+    /think/i.test(raw) &&
+    /support|unknown|invalid|unrecognized|unexpected/i.test(raw)
+  ) {
+    const { think: _omitted, ...withoutThink } = payload
+    response = await send(withoutThink)
+    if (response.ok) return response
+    raw = ''
+    try {
+      raw = await response.text()
+    } catch {
+      raw = ''
+    }
+  }
+
+  throw errorFromRaw(response.status, raw, model)
 }
 
 function parseModel(value: unknown): OllamaModel | null {
@@ -189,6 +296,43 @@ export async function listOllamaModels(
   return models.sort((a, b) => a.name.localeCompare(b.name))
 }
 
+/**
+ * Chooses an installed model. Prefers the configured name; if it is missing,
+ * falls back to the same model family (e.g. qwen3.5:9b -> qwen3.5:4b), then
+ * suggested models, then the smallest installed model to fit limited VRAM.
+ */
+export function resolveInstalledModel(
+  models: OllamaModel[],
+  configured: string,
+): string {
+  const clean = configured.trim()
+  if (models.length === 0) return clean || DEFAULT_OLLAMA_MODEL
+  const names = models.map((model) => model.name)
+  if (clean) {
+    if (names.includes(clean)) return clean
+    const caseInsensitive = names.find(
+      (name) => name.toLowerCase() === clean.toLowerCase(),
+    )
+    if (caseInsensitive) return caseInsensitive
+    const base = clean.split(':')[0].toLowerCase()
+    const sameFamily = models
+      .filter((model) => {
+        const lower = model.name.toLowerCase()
+        return lower === base || lower.startsWith(`${base}:`)
+      })
+      .sort((a, b) => a.size - b.size)
+    if (sameFamily.length > 0) return sameFamily[0].name
+  }
+  for (const preferred of [DEFAULT_OLLAMA_MODEL, ...SUGGESTED_OLLAMA_MODELS]) {
+    const found = names.find(
+      (name) => name.toLowerCase() === preferred.toLowerCase(),
+    )
+    if (found) return found
+  }
+  const smallest = [...models].sort((a, b) => a.size - b.size)
+  return smallest[0]?.name ?? (clean || DEFAULT_OLLAMA_MODEL)
+}
+
 export async function getOllamaRuntime(
   signal?: AbortSignal,
 ): Promise<OllamaRuntime> {
@@ -206,36 +350,12 @@ export async function getOllamaRuntime(
   }
 }
 
-/**
- * Every generate request pins keep_alive to zero so Ollama releases the model
- * immediately after the response instead of leaving it resident in VRAM.
- */
-export async function streamOllamaReflection({
-  model,
-  system,
-  prompt,
-  signal,
-  onToken,
-}: StreamReflectionOptions): Promise<string> {
-  const response = await fetchOllama('/api/generate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      system,
-      prompt,
-      stream: true,
-      keep_alive: OLLAMA_KEEP_ALIVE,
-      options: {
-        temperature: 0.35,
-        top_p: 0.9,
-        num_predict: 800,
-      },
-    }),
-    signal,
-  })
-
-  if (!response.ok) throw await responseError(response, model)
+async function consumeStream(
+  response: Response,
+  extract: (chunk: OllamaStreamChunk) => string | null | undefined,
+  onToken: (token: string) => void,
+  emptyMessage: string,
+): Promise<string> {
   if (!response.body) {
     throw new OllamaError(
       'Ollama returned an empty response stream. Restart the model and try again.',
@@ -246,23 +366,28 @@ export async function streamOllamaReflection({
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
-  let reflection = ''
+  let output = ''
+  let sawThinking = false
 
   const consumeLine = (line: string) => {
     const clean = line.trim()
     if (!clean) return
-    let chunk: OllamaGenerateChunk
+    let chunk: OllamaStreamChunk
     try {
-      chunk = JSON.parse(clean) as OllamaGenerateChunk
+      chunk = JSON.parse(clean) as OllamaStreamChunk
     } catch {
       return
     }
     if (typeof chunk.error === 'string' && chunk.error.trim()) {
       throw new OllamaError(`Ollama error: ${chunk.error.trim()}`, 'http')
     }
-    if (typeof chunk.response === 'string' && chunk.response) {
-      reflection += chunk.response
-      onToken(chunk.response)
+    if (typeof chunk.thinking === 'string' && chunk.thinking) {
+      sawThinking = true
+    }
+    const piece = extract(chunk)
+    if (typeof piece === 'string' && piece) {
+      output += piece
+      onToken(piece)
     }
   }
 
@@ -281,14 +406,89 @@ export async function streamOllamaReflection({
     reader.releaseLock()
   }
 
-  if (!reflection.trim()) {
-    throw new OllamaError(
-      'Ollama completed without returning a reflection. Try again or choose a different local model.',
-      'empty',
-    )
+  if (!output.trim()) {
+    if (sawThinking) {
+      throw new OllamaError(
+        'Ollama returned only hidden reasoning and no final answer. Update Ollama or choose a model that supports disabling thinking (think: false).',
+        'empty',
+      )
+    }
+    throw new OllamaError(emptyMessage, 'empty')
   }
 
-  return reflection.trim()
+  return output.trim()
+}
+
+/**
+ * Every generate request pins keep_alive to zero so Ollama releases the model
+ * immediately after the response instead of leaving it resident in VRAM.
+ */
+export async function streamOllamaReflection({
+  model,
+  system,
+  prompt,
+  signal,
+  onToken,
+}: StreamReflectionOptions): Promise<string> {
+  const response = await postOllama(
+    '/api/generate',
+    {
+      model,
+      system,
+      prompt,
+      stream: true,
+      keep_alive: OLLAMA_KEEP_ALIVE,
+      think: false,
+      options: {
+        ...BASE_OPTIONS,
+        num_predict: 900,
+      },
+    },
+    signal,
+    model,
+  )
+  return consumeStream(
+    response,
+    (chunk) => chunk.response,
+    onToken,
+    'Ollama completed without returning a reflection. Try again or choose a different local model.',
+  )
+}
+
+export async function streamOllamaChat({
+  model,
+  messages,
+  signal,
+  onToken,
+  numPredict = 700,
+  temperature = 0.35,
+}: StreamChatOptions): Promise<string> {
+  const response = await postOllama(
+    '/api/chat',
+    {
+      model,
+      messages,
+      stream: true,
+      keep_alive: OLLAMA_KEEP_ALIVE,
+      think: false,
+      options: {
+        ...BASE_OPTIONS,
+        temperature,
+        num_predict: numPredict,
+      },
+    },
+    signal,
+    model,
+  )
+  return consumeStream(
+    response,
+    (chunk) =>
+      chunk.message && typeof chunk.message.content === 'string'
+        ? chunk.message.content
+        : null,
+    onToken,
+    'Ollama completed without returning a reply. Try again or choose a different local model.',
+  )
 }
 
 export async function unloadOllamaModel(

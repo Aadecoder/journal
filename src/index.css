@@ -168,6 +168,7 @@
 }
 
 .cm-editor {
+  --tj-editor-line-height: calc(13px * 1.75);
   height: 100%;
   background: transparent !important;
   color: var(--color-fg);
@@ -182,11 +183,13 @@
 .cm-scroller {
   overflow: auto !important;
   font-family: var(--font-mono) !important;
-  line-height: 1.75 !important;
+  line-height: var(--tj-editor-line-height) !important;
 }
 
 .cm-content {
-  padding: 16px 0 40vh;
+  /* CodeMirror's base theme uses a two-class selector. Keep the custom
+     padding and let the editor measure it so gutter offsets stay in sync. */
+  padding: 16px 0 40vh !important;
   caret-color: var(--color-red);
   caret-shape: block;
 }
@@ -199,7 +202,6 @@
   background: var(--color-canvas) !important;
   border-right: 1px solid var(--color-line) !important;
   color: #3d4650 !important;
-  padding-top: 16px;
   user-select: none;
 }
 
@@ -207,6 +209,7 @@
   padding: 0 12px 0 14px;
   min-width: 48px;
   font-size: 11px;
+  line-height: var(--tj-editor-line-height);
 }
 
 .cm-activeLineGutter {

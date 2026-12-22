@@ -223,7 +223,13 @@ export function DirectoryGate() {
           </p>
           <div className="mt-6 border border-line bg-canvas p-4 font-mono text-[12px] leading-6">
             <p className="text-dim">selected-vault/</p>
-            {['daily/', 'projects/', 'archive/', '_journal/streaks.md'].map(
+            {[
+              'daily/',
+              'projects/',
+              'archive/',
+              '_journal/streaks.md',
+              '_journal/daily-template.md',
+            ].map(
               (entry) => (
                 <p key={entry}>
                   <span className="text-blue">├── </span>

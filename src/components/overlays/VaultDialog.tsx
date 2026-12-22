@@ -144,10 +144,11 @@ export function VaultDialog({ open, onClose }: VaultDialogProps) {
             vault contract
           </p>
           <pre className="overflow-x-auto border border-line bg-canvas p-3 text-[9px] leading-5 text-muted">
-{`daily/YYYY-MM-DD.md   daily entry + tasks + streaks
-projects/             free-form notes
-archive/              retired notes
-_journal/streaks.md   custom streak definitions`}
+{`daily/YYYY-MM-DD.md           daily entry + tasks + streaks
+projects/                     free-form notes
+archive/                      retired notes
+_journal/streaks.md           custom streak definitions
+_journal/daily-template.md    editable template for new daily notes`}
           </pre>
         </div>
       </div>

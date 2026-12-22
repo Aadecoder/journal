@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { Pane, PreviewMode, View, VimMode } from '@/types'
+import type { Pane, PreviewMode, View, VimMode, VaultTreeNode } from '@/types'
 import { useVault } from '@/context/VaultContext'
 import { useAiReflection } from '@/hooks/useAiReflection'
 import { useGlobalKeymap } from '@/hooks/useGlobalKeymap'
@@ -31,6 +31,8 @@ import {
 import { HelpOverlay } from '@/components/overlays/HelpOverlay'
 import { VaultDialog } from '@/components/overlays/VaultDialog'
 import { PromptDialog } from '@/components/overlays/PromptDialog'
+import { MoveDialog } from '@/components/overlays/MoveDialog'
+import { DailyTemplateDialog } from '@/components/overlays/DailyTemplateDialog'
 import { AiReflectionDialog } from '@/components/ai/AiReflectionDialog'
 import { AiSettingsDialog } from '@/components/ai/AiSettingsDialog'
 import { Modal } from '@/components/ui/Modal'
@@ -38,6 +40,12 @@ import { Modal } from '@/components/ui/Modal'
 type PromptState =
   | { kind: 'note'; folder: string }
   | { kind: 'folder'; parent: string }
+  | {
+      kind: 'rename'
+      path: string
+      currentName: string
+      entryKind: 'file' | 'folder'
+    }
   | null
 
 const viewPanes: Record<View, Pane[]> = {
@@ -74,12 +82,20 @@ export function Workspace() {
   const [helpOpen, setHelpOpen] = useState(false)
   const [vaultOpen, setVaultOpen] = useState(false)
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false)
+  const [templateOpen, setTemplateOpen] = useState(false)
   const [aiNotice, setAiNotice] = useState<{
     ok: boolean
     text: string
   } | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [prompt, setPrompt] = useState<PromptState>(null)
+  const [moveTarget, setMoveTarget] = useState<VaultTreeNode | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<VaultTreeNode | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [focusRequest, setFocusRequest] = useState<{
+    path: string
+    token: number
+  } | null>(null)
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [line, setLine] = useState(1)
@@ -96,8 +112,11 @@ export function Workspace() {
     helpOpen ||
     vaultOpen ||
     aiSettingsOpen ||
+    templateOpen ||
     aiDialogOpen ||
     prompt !== null ||
+    moveTarget !== null ||
+    deleteTarget !== null ||
     archiveOpen
   const childKeyboardEnabled = vimEnabled && !anyOverlay
 
@@ -229,19 +248,54 @@ export function Workspace() {
       const folder =
         folderPath ??
         (note && !note.date ? parentPath(note.path) : 'projects')
+      vault.clearError()
       setPrompt({ kind: 'note', folder })
     },
-    [note],
+    [note, vault],
   )
 
   const openNewFolder = useCallback(
     (parent?: string) => {
       const folder =
         parent ?? (note && !note.date ? parentPath(note.path) : '')
+      vault.clearError()
       setPrompt({ kind: 'folder', parent: folder })
     },
-    [note],
+    [note, vault],
   )
+
+  const openRenameEntry = useCallback(
+    (node: VaultTreeNode) => {
+      vault.clearError()
+      setPrompt({
+        kind: 'rename',
+        path: node.path,
+        currentName: node.name,
+        entryKind: node.kind,
+      })
+    },
+    [vault],
+  )
+
+  const openMoveEntry = useCallback(
+    (node: VaultTreeNode) => {
+      vault.clearError()
+      setMoveTarget(node)
+    },
+    [vault],
+  )
+
+  const openDeleteEntry = useCallback(
+    (node: VaultTreeNode) => {
+      vault.clearError()
+      setDeleteTarget(node)
+    },
+    [vault],
+  )
+
+  const openTemplateDialog = useCallback(() => {
+    setTemplateOpen(true)
+  }, [])
 
   const cyclePreview = useCallback(() => {
     setPreviewMode((current) => {
@@ -316,11 +370,47 @@ export function Workspace() {
         }, 60)
         return true
       }
-      const path = await vault.createFolder(prompt.parent, value)
-      return Boolean(path)
+      if (prompt.kind === 'folder') {
+        const path = await vault.createFolder(prompt.parent, value)
+        return Boolean(path)
+      }
+      const nextPath = await vault.renameEntry(prompt.path, value)
+      if (!nextPath) return false
+      setFocusRequest({ path: nextPath, token: Date.now() })
+      window.setTimeout(() => {
+        if (vimEnabled) focusPane('sidebar')
+      }, 60)
+      return true
     },
     [focusPane, prompt, vault, vimEnabled],
   )
+
+  const confirmMoveEntry = useCallback(
+    async (targetFolder: string): Promise<boolean> => {
+      if (!moveTarget) return false
+      const nextPath = await vault.moveEntry(moveTarget.path, targetFolder)
+      if (!nextPath) return false
+      setFocusRequest({ path: nextPath, token: Date.now() })
+      return true
+    },
+    [moveTarget, vault],
+  )
+
+  const confirmDeleteEntry = useCallback(async () => {
+    if (!deleteTarget || deleting) return
+    setDeleting(true)
+    try {
+      const deleted = await vault.deleteEntry(deleteTarget.path)
+      if (!deleted) return
+      setDeleteTarget(null)
+      setFocusRequest(null)
+      window.setTimeout(() => {
+        if (vimEnabled) focusPane('sidebar')
+      }, 60)
+    } finally {
+      setDeleting(false)
+    }
+  }, [deleteTarget, deleting, focusPane, vault, vimEnabled])
 
   const archiveNote = useCallback(async () => {
     if (archiving) return
@@ -383,6 +473,14 @@ export function Workspace() {
       keys: ['Space', 'N'],
       section: 'vault',
       run: () => openNewFolder(),
+    },
+    {
+      id: 'daily-template',
+      label: 'Edit daily-note template',
+      description:
+        'Customize the Markdown used for newly created daily notes.',
+      section: 'vault',
+      run: openTemplateDialog,
     },
     {
       id: 'journal',
@@ -515,8 +613,11 @@ export function Workspace() {
           helpOpen ||
           vaultOpen ||
           aiSettingsOpen ||
+          templateOpen ||
           aiDialogOpen ||
           prompt ||
+          moveTarget ||
+          deleteTarget ||
           archiveOpen
         ) {
           return
@@ -532,11 +633,14 @@ export function Workspace() {
     aiDialogOpen,
     aiSettingsOpen,
     archiveOpen,
+    deleteTarget,
     helpOpen,
+    moveTarget,
     openCommands,
     openFinder,
     paletteMode,
     prompt,
+    templateOpen,
     vault,
     vaultOpen,
   ])
@@ -577,8 +681,13 @@ export function Workspace() {
           onOpenNote={(path) => void openNoteFromSidebar(path)}
           onNewNote={openNewNote}
           onNewFolder={openNewFolder}
+          onRenameEntry={openRenameEntry}
+          onMoveEntry={openMoveEntry}
+          onDeleteEntry={openDeleteEntry}
+          onEditTemplate={openTemplateDialog}
           onRefresh={() => void vault.refreshVault()}
           onActivate={activateSidebar}
+          focusRequest={focusRequest}
         />
 
         <main className="flex min-w-0 flex-1 overflow-hidden">
@@ -726,6 +835,8 @@ export function Workspace() {
         session={ai.session}
         onClose={ai.closeReflection}
         onRetry={ai.retryReflection}
+        onAskFollowUp={ai.askFollowUp}
+        onRevise={ai.reviseReflection}
       />
       {aiSettingsOpen ? (
         <AiSettingsDialog
@@ -746,27 +857,151 @@ export function Workspace() {
       ) : null}
 
       <PromptDialog
+        key={
+          prompt === null
+            ? 'prompt-closed'
+            : prompt.kind === 'rename'
+              ? `rename:${prompt.path}`
+              : prompt.kind === 'note'
+                ? `note:${prompt.folder}`
+                : `folder:${prompt.parent}`
+        }
         open={prompt !== null}
-        title={prompt?.kind === 'folder' ? 'New folder' : 'New note'}
+        title={
+          prompt?.kind === 'folder'
+            ? 'New folder'
+            : prompt?.kind === 'rename'
+              ? prompt.entryKind === 'folder'
+                ? 'Rename folder'
+                : 'Rename note'
+              : 'New note'
+        }
         eyebrow={
-          prompt?.kind === 'folder' ? 'vault directory' : 'markdown file'
+          prompt?.kind === 'folder'
+            ? 'vault directory'
+            : prompt?.kind === 'rename'
+              ? 'rename entry'
+              : 'markdown file'
         }
-        label={prompt?.kind === 'folder' ? 'folder name' : 'file name'}
+        label={
+          prompt?.kind === 'folder'
+            ? 'folder name'
+            : prompt?.kind === 'rename'
+              ? prompt.entryKind === 'folder'
+                ? 'folder name'
+                : 'file name'
+              : 'file name'
+        }
         placeholder={
-          prompt?.kind === 'folder' ? 'reference' : 'untitled'
+          prompt?.kind === 'folder'
+            ? 'reference'
+            : prompt?.kind === 'rename'
+              ? prompt.currentName
+              : 'untitled'
         }
+        initialValue={prompt?.kind === 'rename' ? prompt.currentName : ''}
         description={
           prompt
             ? prompt.kind === 'folder'
               ? `Create inside ${prompt.parent || 'the vault root'}`
-              : `Create inside ${prompt.folder || 'the vault root'}. The .md extension is added automatically.`
+              : prompt.kind === 'rename'
+                ? `Rename "${prompt.path}". ${
+                    prompt.entryKind === 'folder'
+                      ? 'All files inside the folder keep their contents and move with it.'
+                      : 'The .md extension is preserved.'
+                  }`
+                : `Create inside ${prompt.folder || 'the vault root'}. The .md extension is added automatically.`
             : undefined
         }
-        confirmLabel={prompt?.kind === 'folder' ? 'create folder' : 'create note'}
-        busyLabel={prompt?.kind === 'folder' ? 'creating…' : 'opening…'}
+        error={vault.error}
+        confirmLabel={
+          prompt?.kind === 'folder'
+            ? 'create folder'
+            : prompt?.kind === 'rename'
+              ? 'rename'
+              : 'create note'
+        }
+        busyLabel={
+          prompt?.kind === 'folder'
+            ? 'creating…'
+            : prompt?.kind === 'rename'
+              ? 'renaming…'
+              : 'opening…'
+        }
         onClose={() => setPrompt(null)}
         onConfirm={confirmPrompt}
       />
+
+      <MoveDialog
+        key={`move:${moveTarget?.path ?? 'closed'}`}
+        open={moveTarget !== null}
+        path={moveTarget?.path ?? ''}
+        kind={moveTarget?.kind ?? 'file'}
+        tree={vault.tree}
+        error={vault.error}
+        onClose={() => setMoveTarget(null)}
+        onConfirm={confirmMoveEntry}
+      />
+
+      <DailyTemplateDialog
+        open={templateOpen}
+        onClose={() => setTemplateOpen(false)}
+      />
+
+      <Modal
+        open={deleteTarget !== null}
+        onClose={() => {
+          if (!deleting) setDeleteTarget(null)
+        }}
+        title={deleteTarget?.kind === 'folder' ? 'Delete folder' : 'Delete file'}
+        eyebrow="permanent removal"
+        widthClass="max-w-md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleting}
+              className="h-7 border border-line px-3 text-[9px] uppercase tracking-[0.07em] text-muted hover:text-fg disabled:opacity-40"
+            >
+              cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => void confirmDeleteEntry()}
+              disabled={deleting}
+              className="flex h-7 items-center gap-1.5 border border-red bg-red px-3 text-[9px] font-semibold uppercase tracking-[0.07em] text-canvas hover:bg-red-dim disabled:opacity-40"
+            >
+              {deleting ? 'deleting…' : 'delete permanently'}
+            </button>
+          </div>
+        }
+      >
+        <div className="p-4">
+          <p className="text-[11px] leading-5 text-muted">
+            Delete{' '}
+            <span className="break-all text-fg">{deleteTarget?.path}</span> from
+            the vault folder?
+          </p>
+          {deleteTarget?.kind === 'folder' ? (
+            <p className="mt-2 border border-red/30 bg-red/5 px-2.5 py-2 text-[9px] leading-5 text-red">
+              This removes the folder and everything inside it recursively,
+              including any non-Markdown files. This cannot be undone from the
+              journal.
+            </p>
+          ) : (
+            <p className="mt-2 text-[9px] leading-5 text-dim">
+              This removes the Markdown file from disk. This cannot be undone
+              from the journal.
+            </p>
+          )}
+          {vault.error ? (
+            <p className="mt-2 border border-red/40 bg-red/5 px-2 py-1.5 text-[9px] leading-4 text-red">
+              {vault.error}
+            </p>
+          ) : null}
+        </div>
+      </Modal>
 
       <Modal
         open={archiveOpen}

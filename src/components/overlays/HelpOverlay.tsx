@@ -48,6 +48,9 @@ const groups: Array<{ title: string; note?: string; shortcuts: Shortcut[] }> = [
       { keys: ['G'], label: 'last item' },
       { keys: ['n'], label: 'new note' },
       { keys: ['N'], label: 'new folder' },
+      { keys: ['R'], label: 'rename file or folder' },
+      { keys: ['m'], label: 'move file or folder' },
+      { keys: ['d', 'd'], label: 'delete file or folder' },
       { keys: ['r'], label: 'refresh tree' },
     ],
   },
@@ -109,6 +112,14 @@ const groups: Array<{ title: string; note?: string; shortcuts: Shortcut[] }> = [
       {
         keys: ['Ctrl', 'Shift', 'P'],
         label: 'AI: Configure Local Model',
+      },
+      {
+        keys: ['Ctrl', 'Shift', 'P'],
+        label: 'Edit daily-note template',
+      },
+      {
+        keys: ['Enter'],
+        label: 'send follow-up in AI dialog',
       },
     ],
   },
